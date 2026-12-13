@@ -165,7 +165,7 @@
 ### 📊 3. मासिक सैलरी रिपोर्ट + WhatsApp Summary
 
 <div align="center">
-  <img src="screenshots/monthly-report.jpg" alt="Monthly Salary Report and WhatsApp Summary" width="88%">
+  <img src="screenshots/Screenshot_2026-12-13-07-28-43-524_com.android.chrome.jpg" alt="Monthly Salary Report and WhatsApp Summary" width="88%">
   <br>
   <sub>सभी Workers की Report + Grand Total + WhatsApp पर भेजने की सुविधा।</sub>
 </div>
