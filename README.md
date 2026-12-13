@@ -145,7 +145,7 @@
 ### ⚙️ 1. Menu & Settings — सब कुछ एक जगह
 
 <div align="center">
-  <img src="screenshots/menu-settings.jpg" alt="Menu and Settings - Worker, Rate, Backup, WhatsApp, Drive" width="88%">
+  <img src="screenshots/Screenshot_2026-12-13-07-28-43-524_com.android.chrome.jpg" alt="Menu and Settings - Worker, Rate, Backup, WhatsApp, Drive" width="88%">
   <br>
   <sub>Worker & Month, Card Controls, 3-Month Data & Drive, Links & Channels — सब एक Menu में।</sub>
 </div>
