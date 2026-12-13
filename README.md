@@ -1,1 +1,188 @@
-# New-prajent-
+<div align="center">
+
+# 📋 VP Attendance Card — New Version
+
+### 🌺 Vishwakarma Packers 🌺
+### स्मार्ट अटेंडेंस + सैलरी + WhatsApp + Google Drive Backup
+
+**अब और भी Smart — Menu, WhatsApp Summary और Drive Backup के साथ।**
+
+<br>
+
+[[Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Open_App-6C3CE9?style=for-the-badge)](https://kgshankar527.github.io/New-prajent-/)
+[[New Version](https://img.shields.io/badge/Version-V2_New-FF9933?style=for-the-badge)](https://github.com/kgshankar527/New-prajent-/)
+[[WhatsApp Summary](https://img.shields.io/badge/WhatsApp-Summary-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://kgshankar527.github.io/New-prajent-/)
+[[Google Drive Backup](https://img.shields.io/badge/Google_Drive-Backup-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://kgshankar527.github.io/New-prajent-/)
+
+<br>
+
+[[Made in India](https://img.shields.io/badge/Made_in-India-FF9933?style=flat-square)](https://github.com/kgshankar527)
+[[Hindi + English](https://img.shields.io/badge/Language-Hindi_%2B_English-159957?style=flat-square)](https://github.com/kgshankar527/New-prajent-/)
+[[Offline Ready](https://img.shields.io/badge/Mode-Offline_Ready-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[[Tech](https://img.shields.io/badge/Tech-HTML5_%7C_CSS3_%7C_JavaScript-EA580C?style=flat-square&logo=html5&logoColor=white)](https://github.com/kgshankar527/New-prajent-/)
+[[Stars](https://img.shields.io/github/stars/kgshankar527/New-prajent-?style=flat-square&color=F4B400&label=Stars)](https://github.com/kgshankar527/New-prajent-/stargazers)
+[[Issues](https://img.shields.io/github/issues/kgshankar527/New-prajent-?style=flat-square&color=EF4444&label=Issues)](https://github.com/kgshankar527/New-prajent-/issues)
+
+<br>
+
+[[Attendance](https://img.shields.io/badge/Attendance-P_%7C_A_%7C_½-6C3CE9?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[[Salary](https://img.shields.io/badge/Salary-Auto_Calculation-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[[OT Pay](https://img.shields.io/badge/OT_Pay-Auto-EA580C?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[[3 Month Data](https://img.shields.io/badge/Data-3_Month_Safe-008C8C?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[[Print](https://img.shields.io/badge/Print-A4_1--Page_PDF-0EA5E9?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[[Auto Saved](https://img.shields.io/badge/Auto--Saved-✓_Yes-22C55E?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+
+<br>
+
+[[Created By Gauri Shankar Katara](https://img.shields.io/badge/Created_By-Gauri_Shankar_Katara-B03060?style=for-the-badge)](https://github.com/kgshankar527)
+
+<p>
+  <a href="https://kgshankar527.github.io/New-prajent-/"><strong>🌐 Live Demo खोलें</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/kgshankar527/New-prajent-/blob/main/index.html"><strong>📄 कोड देखें</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#-screenshots"><strong>📸 स्क्रीनशॉट देखें</strong></a>
+</p>
+
+</div>
+
+---
+
+## 📑 Contents
+
+- [✨ परिचय](#-परिचय)
+- [🆕 इस New Version में क्या नया है?](#-इस-new-version-में-क्या-नया-है)
+- [🚀 मुख्य सुविधाएँ](#-मुख्य-सुविधाएँ)
+- [📸 स्क्रीनशॉट](#-screenshots)
+- [⚡ शुरुआत कैसे करें](#-शुरुआत-कैसे-करें)
+- [📖 उपयोग करने का तरीका](#-उपयोग-करने-का-तरीका)
+- [🧮 सैलरी कैलकुलेशन](#-सैलरी-कैलकुलेशन)
+- [💾 डेटा, बैकअप और गोपनीयता](#-डेटा-बैकअप-और-गोपनीयता)
+- [📁 प्रोजेक्ट स्ट्रक्चर](#-प्रोजेक्ट-स्ट्रक्चर)
+- [🛠️ टेक्नोलॉजी](#️-टेक्नोलॉजी)
+- [🔗 Links](#-links)
+- [💬 समस्या या सुझाव](#-समस्या-या-सुझाव)
+
+---
+
+## ✨ परिचय
+
+**VP Attendance Card — New Version** पुराने वाले का Upgraded रूप है।
+
+> अब सब कुछ एक ही **Menu & Settings** में — Worker, महीना, Rate, Backup, Report, WhatsApp और Drive — सब एक जगह।
+
+रोज़ सुबह रजिस्टर की झंझट खत्म — मोबाइल से ही `P / A / ½` चुनो, Overtime डालो, और महीने के अंत में सैलरी + WhatsApp Summary एक क्लिक में भेज दो।
+
+| | |
+|---|---|
+| **🏢 किसके लिए?** | दुकान, फैक्ट्री, पैकर्स, ठेकेदार, छोटी टीम |
+| **💻 कैसे चलेगा?** | सिर्फ Link खोलो — कोई Install नहीं |
+| **🌐 इंटरनेट?** | रोज़ के काम के लिए नहीं, Backup / WhatsApp के लिए चाहिए |
+| **🔒 डेटा कहाँ?** | Browser + Backup File + Google Drive |
+
+> **👉 Live खोलें:** [https://kgshankar527.github.io/New-prajent-/](https://kgshankar527.github.io/New-prajent-/)
+
+---
+
+## 🆕 इस New Version में क्या नया है?
+
+| नया Feature | पहले वाले में? | अब क्या होगा? |
+|---|---|---|
+| ⚙️ **Menu & Settings Drawer** | ❌ नहीं था | सारे Controls एक Side Menu में |
+| 💬 **WhatsApp Summary** | ❌ नहीं था | सैलरी Summary सीधे WhatsApp पर भेजो |
+| ☁️ **Google Drive Backup** | ❌ नहीं था | Backup सीधे Google Drive में Save करो |
+| 💾 **3-Month Data Safe** | ❌ नहीं था | 3 महीने का डेटा सुरक्षित रखा जाता है |
+| 👁️ **Show Section / Show Calc** | ⚠️ बेसिक था | Section और Calculation को Hide / Show करो |
+| 🔗 **Links & Channels** | ❌ नहीं था | Instagram, YouTube, GitHub — एक क्लिक में |
+| 🧹 **Reset Month Data** | ⚠️ था | अब Menu में साफ़ बटन के साथ |
+
+---
+
+## 🚀 मुख्य सुविधाएँ
+
+### 👷 WORKER & MONTH
+
+| सुविधा | क्या कर सकते हैं |
+|---|---|
+| **Worker चुनें** | Dropdown से Worker चुनें — जैसे `Gauri Shankar Katara (ID: 10)` |
+| **+ Add / Edit / Del** | नया Worker जोड़ें, नाम / ID / पता बदलें या हटाएँ |
+| **Month चुनें** | महीना चुनें — जैसे `December 2026` |
+| **Rate / Day (₹)** | दैनिक वेतन डालें — जैसे `₹400` |
+| **OT Rate / Hr (₹)** | Overtime की Hourly Rate डालें — जैसे `₹44` |
+
+### 🧾 CARD CONTROLS
+
+| बटन | काम |
+|---|---|
+| 👁️ **Show Section** | Card का Section Hide / Show करो |
+| 👁️ **Show Calc** | Salary Calculation Hide / Show करो |
+| 🖨️ **Print / PDF** | A4 Card Print करो या PDF में Save करो |
+| 📊 **All Report** | सभी Workers की Monthly Salary Report देखो |
+| 💬 **WhatsApp Summary** | महीने की Summary WhatsApp पर भेजो |
+
+### 💾 3-MONTH DATA & DRIVE
+
+| बटन | काम |
+|---|---|
+| 💾 **Backup** | JSON Backup File Download करो |
+| 📂 **Restore** | पुरानी Backup File से Data वापस लाओ |
+| ☁️ **Google Drive Backup** | Backup को Google Drive में Save करो |
+| 🔄 **Reset Month Data** | चुने महीने का Data साफ़ करो |
+| ✅ **Auto-saved** | हर बदलाव अपने आप Save होता है |
+
+### 🔗 LINKS & CHANNELS
+
+| बटन | कहाँ जाएगा? |
+|---|---|
+| 📸 **Instagram** | तुम्हारे Instagram Page पर |
+| ▶️ **YouTube** | तुम्हारे YouTube Channel पर |
+| 💻 **GitHub Repository** | इस Project के GitHub Repo पर |
+
+---
+
+## 📸 Screenshots
+
+### ⚙️ 1. Menu & Settings — सब कुछ एक जगह
+
+<div align="center">
+  <img src="screenshots/menu-settings.jpg" alt="Menu and Settings - Worker, Rate, Backup, WhatsApp, Drive" width="88%">
+  <br>
+  <sub>Worker & Month, Card Controls, 3-Month Data & Drive, Links & Channels — सब एक Menu में।</sub>
+</div>
+
+<br>
+
+### 🧾 2. दैनिक अटेंडेंस कार्ड
+
+<div align="center">
+  <img src="screenshots/attendance-card.jpg" alt="Daily Attendance Card" width="88%">
+  <br>
+  <sub>दैनिक P / A / ½, Overtime, उपादेयता और Signature।</sub>
+</div>
+
+<br>
+
+### 📊 3. मासिक सैलरी रिपोर्ट + WhatsApp Summary
+
+<div align="center">
+  <img src="screenshots/monthly-report.jpg" alt="Monthly Salary Report and WhatsApp Summary" width="88%">
+  <br>
+  <sub>सभी Workers की Report + Grand Total + WhatsApp पर भेजने की सुविधा।</sub>
+</div>
+
+> **Note:** Screenshot की File का नाम अपने हिसाब से बदल लो, या `screenshots/` Folder में ये 3 फोटो डाल दो।
+
+---
+
+## ⚡ शुरुआत कैसे करें
+
+### 🌐 Live Demo — सबसे आसान
+
+**[👉 यहाँ क्लिक करके ऐप खोलें](https://kgshankar527.github.io/New-prajent-/)**
+
+### 💻 अपने डिवाइस पर चलाएँ
+
+```bash
+# 1. index.html डाउनलोड करो
+# 2. Chrome / Edge / Firefox / Safari में खोलो
+# 3. कोई Install, Build या Server नहीं चाहिए
