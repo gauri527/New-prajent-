@@ -155,7 +155,7 @@
 ### 🧾 2. दैनिक अटेंडेंस कार्ड
 
 <div align="center">
-  <img src="screenshots/attendance-card.jpg" alt="Daily Attendance Card" width="88%">
+  <img src="screenshots/Screenshot_2026-12-13-07-54-10-374_com.android.chrome.jpg" alt="Daily Attendance Card" width="88%">
   <br>
   <sub>दैनिक P / A / ½, Overtime, उपादेयता और Signature।</sub>
 </div>
