@@ -9,32 +9,32 @@
 
 <br>
 
-[[Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Open_App-6C3CE9?style=for-the-badge)](https://kgshankar527.github.io/New-prajent-/)
-[[New Version](https://img.shields.io/badge/Version-V2_New-FF9933?style=for-the-badge)](https://github.com/kgshankar527/New-prajent-/)
-[[WhatsApp Summary](https://img.shields.io/badge/WhatsApp-Summary-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://kgshankar527.github.io/New-prajent-/)
-[[Google Drive Backup](https://img.shields.io/badge/Google_Drive-Backup-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://kgshankar527.github.io/New-prajent-/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-6C3CE9?style=for-the-badge)](https://kgshankar527.github.io/New-prajent-/)
+[![New Version](https://img.shields.io/badge/Version-V2_New-FF9933?style=for-the-badge)](https://github.com/kgshankar527/New-prajent-/)
+[![WhatsApp Summary](https://img.shields.io/badge/WhatsApp-Summary-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://kgshankar527.github.io/New-prajent-/)
+[![Google Drive Backup](https://img.shields.io/badge/Google_Drive-Backup-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://kgshankar527.github.io/New-prajent-/)
 
 <br>
 
-[[Made in India](https://img.shields.io/badge/Made_in-India-FF9933?style=flat-square)](https://github.com/kgshankar527)
-[[Hindi + English](https://img.shields.io/badge/Language-Hindi_%2B_English-159957?style=flat-square)](https://github.com/kgshankar527/New-prajent-/)
-[[Offline Ready](https://img.shields.io/badge/Mode-Offline_Ready-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
-[[Tech](https://img.shields.io/badge/Tech-HTML5_%7C_CSS3_%7C_JavaScript-EA580C?style=flat-square&logo=html5&logoColor=white)](https://github.com/kgshankar527/New-prajent-/)
-[[Stars](https://img.shields.io/github/stars/kgshankar527/New-prajent-?style=flat-square&color=F4B400&label=Stars)](https://github.com/kgshankar527/New-prajent-/stargazers)
-[[Issues](https://img.shields.io/github/issues/kgshankar527/New-prajent-?style=flat-square&color=EF4444&label=Issues)](https://github.com/kgshankar527/New-prajent-/issues)
+[![Made in India](https://img.shields.io/badge/Made_in-India-FF9933?style=flat-square)](https://github.com/kgshankar527)
+[![Hindi + English](https://img.shields.io/badge/Language-Hindi_%2B_English-159957?style=flat-square)](https://github.com/kgshankar527/New-prajent-/)
+[![Offline Ready](https://img.shields.io/badge/Mode-Offline_Ready-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![Tech](https://img.shields.io/badge/Tech-HTML5_%7C_CSS3_%7C_JavaScript-EA580C?style=flat-square&logo=html5&logoColor=white)](https://github.com/kgshankar527/New-prajent-/)
+[![Stars](https://img.shields.io/github/stars/kgshankar527/New-prajent-?style=flat-square&color=F4B400&label=Stars)](https://github.com/kgshankar527/New-prajent-/stargazers)
+[![Issues](https://img.shields.io/github/issues/kgshankar527/New-prajent-?style=flat-square&color=EF4444&label=Issues)](https://github.com/kgshankar527/New-prajent-/issues)
 
 <br>
 
-[[Attendance](https://img.shields.io/badge/Attendance-P_%7C_A_%7C_½-6C3CE9?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
-[[Salary](https://img.shields.io/badge/Salary-Auto_Calculation-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
-[[OT Pay](https://img.shields.io/badge/OT_Pay-Auto-EA580C?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
-[[3 Month Data](https://img.shields.io/badge/Data-3_Month_Safe-008C8C?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
-[[Print](https://img.shields.io/badge/Print-A4_1--Page_PDF-0EA5E9?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
-[[Auto Saved](https://img.shields.io/badge/Auto--Saved-✓_Yes-22C55E?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![Attendance](https://img.shields.io/badge/Attendance-P_%7C_A_%7C_Half-6C3CE9?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![Salary](https://img.shields.io/badge/Salary-Auto_Calculation-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![OT Pay](https://img.shields.io/badge/OT_Pay-Auto-EA580C?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![3 Month Data](https://img.shields.io/badge/Data-3_Month_Safe-008C8C?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![Print](https://img.shields.io/badge/Print-A4_1--Page_PDF-0EA5E9?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![Auto Saved](https://img.shields.io/badge/Auto--Saved-Yes-22C55E?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
 
 <br>
 
-[[Created By Gauri Shankar Katara](https://img.shields.io/badge/Created_By-Gauri_Shankar_Katara-B03060?style=for-the-badge)](https://github.com/kgshankar527)
+[![Created By Gauri Shankar Katara](https://img.shields.io/badge/Created_By-Gauri_Shankar_Katara-B03060?style=for-the-badge)](https://github.com/kgshankar527)
 
 <p>
   <a href="https://kgshankar527.github.io/New-prajent-/"><strong>🌐 Live Demo खोलें</strong></a>
@@ -187,3 +187,4 @@
 # 1. index.html डाउनलोड करो
 # 2. Chrome / Edge / Firefox / Safari में खोलो
 # 3. कोई Install, Build या Server नहीं चाहिए
+```
