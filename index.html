@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Attendance Card & Salary Sheet</title>
+ <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
   html, body {
@@ -1593,6 +1595,13 @@ renderWorkerDropdown();
 applyHideSectionVisibility();
 applyCalcVisibility();
 loadCurrentRecord();
+ if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Service Worker registration failed:', err);
+      });
+    });
+ }
 </script>
 </body>
 </html>
