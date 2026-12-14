@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-card-v2';
+const CACHE_NAME = 'attendance-card-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,6 +28,30 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          const networkResponse = await fetch(event.request);
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(event.request, responseToCache);
+          }
+          return networkResponse;
+        } catch (error) {
+          const cachedResponse = await caches.match(event.request);
+          const offlineFallback = await caches.match('./index.html');
+          if (cachedResponse || offlineFallback) {
+            return cachedResponse || offlineFallback;
+          }
+          throw error;
+        }
+      })()
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
