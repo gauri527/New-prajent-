@@ -120,13 +120,16 @@
 | 📊 **All Report** | सभी Workers की Monthly Salary Report देखो |
 | 💬 **WhatsApp Summary** | महीने की Summary WhatsApp पर भेजो |
 
-### 💾 3-MONTH DATA & DRIVE
+### 💾 3-MONTH DATA, DRIVE & CLOUD ACCOUNT
 
 | बटन | काम |
 |---|---|
+| 🔐 **Gmail से लॉगिन** | Google account के निजी Cloud record से ऐप जोड़ें |
+| ↪️ **लॉग आउट** | Cloud sync रोकें; डिवाइस का local data नहीं मिटता |
+| ☁️ **Automatic Cloud Sync** | बदलाव Firestore में सेव होते हैं और दूसरे डिवाइस पर दिखाई देते हैं |
 | 💾 **Backup** | JSON Backup File Download करो |
 | 📂 **Restore** | पुरानी Backup File से Data वापस लाओ |
-| ☁️ **Google Drive Backup** | Backup को Google Drive में Save करो |
+| ☁️ **Google Drive Backup** | JSON backup को Drive में manually save करो |
 | 🔄 **Reset Month Data** | चुने महीने का Data साफ़ करो |
 | ✅ **Auto-saved** | हर बदलाव अपने आप Save होता है |
 
@@ -234,8 +237,16 @@ python3 -m http.server 8080
 
 - Worker और Attendance Data browser के **Local Storage** में अपने आप Save होता है।
 - **Backup** बटन से JSON file Download करके दूसरा device या पुराना data Restore किया जा सकता है।
-- **Google Drive Backup** उपलब्ध होने पर data सीधे connected account में Save किया जा सकता है।
+- **Google Drive Backup** JSON file को download/share करता है; जरूरत हो तो उसे Drive में manually upload करें।
 - Browser data/Cache हटाने या नया browser/profile इस्तेमाल करने से local data हट या बदल सकता है—महत्वपूर्ण data की नियमित JSON Backup लें।
+- Gmail से login करने पर attendance data Firebase Firestore में आपके user ID के अंतर्गत sync होता है। Logout करने से cloud data नहीं मिटता; app uninstall/reinstall के बाद उसी Google account से login करने पर cloud data वापस आता है।
+- पहली बार login पर, यदि उस account का cloud record नहीं है, तो मौजूदा local data cloud में copy होगा। यदि account का cloud record पहले से है, तो वही इस device पर restore होगा।
+- Cloud sync के लिए Firebase project setup करना ज़रूरी है:
+  1. Firebase Console में project बनाकर **Authentication → Google** provider enable करें।
+  2. Firestore Database बनाएं और Firebase Web App config के `apiKey`, `authDomain`, `projectId`, `appId` को `firebase-config.js` में भरें। ये browser-side settings हैं; API key को Google Cloud Console में अपनी site domains तक restrict करें।
+  3. Firebase Authentication के Authorized domains में `kgshankar527.github.io` जोड़ें।
+  4. Firebase CLI से project select करके `firebase deploy --only firestore:rules` चलाएं। `firestore.rules` हर login user को सिर्फ अपने `users/{uid}` document तक सीमित रखता है।
+- Cloud sync के लिए internet और Firebase setup चाहिए। Offline में local save चलता रहेगा; internet लौटने पर sync अपने-आप retry होगा। एक समय में कई devices पर किए गए बदलावों में आख़िरी synced बदलाव लागू होता है।
 
 ---
 
@@ -246,6 +257,10 @@ New-prajent-/
 ├── index.html       # App UI और Application Logic
 ├── manifest.json    # PWA Name, Icon, Display और Start URL
 ├── sw.js            # Offline Cache और Service Worker
+├── firebase-config.js # Firebase Web App की public client settings
+├── cloud-sync.js    # Google login और Firestore sync
+├── firestore.rules  # Per-user Firestore access control
+├── firebase.json    # Firebase CLI rules deployment config
 ├── icon.svg         # PWA App Icon
 ├── screenshots/     # README और Project Screenshots
 └── README.md        # Project Documentation

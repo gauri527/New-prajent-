@@ -8,6 +8,7 @@
 <meta name="application-name" content="Kgshankar Attendance Card">
 <meta name="apple-mobile-web-app-title" content="Kgshankar Card">
 <meta name="theme-color" content="#0f172a">
+<script src="./firebase-config.js"></script>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
   html, body {
@@ -518,6 +519,8 @@
     justify-content: center;
     gap: 3px;
   }
+  .d-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .d-btn[hidden] { display: none; }
   .d-btn-full {
     grid-column: span 2;
   }
@@ -902,6 +905,15 @@
 
   <!-- 3. 3-Month Retention, Google Drive & Backup/Restore -->
   <div class="drawer-section">
+    <div class="drawer-sec-title">☁️ Gmail Account & Cloud Sync</div>
+    <div class="retention-note" id="cloudAccountStatus" role="status">Firebase setup जाँच रहे हैं…</div>
+    <div class="drawer-btn-grid">
+      <button class="d-btn bg-gdrive d-btn-full" id="cloudSignInBtn" onclick="window.attendanceCloud?.signIn()">🔐 Gmail से लॉगिन</button>
+      <button class="d-btn bg-reset d-btn-full" id="cloudSignOutBtn" onclick="window.attendanceCloud?.signOut()" hidden>↪️ लॉग आउट</button>
+    </div>
+  </div>
+
+  <div class="drawer-section">
     <div class="drawer-sec-title">💾 3-Month Data & Drive</div>
     <div class="retention-note" id="retentionStatus">3 महीने का डेटा सुरक्षित रखा जाता है।</div>
     <div class="drawer-btn-grid">
@@ -928,24 +940,6 @@
 <script>
 const STORAGE_KEY = 'vp_attendance_v5';
 const RETENTION_MONTHS = 3;
-
-let appState = {
-  company: {
-    name: '',
-    addr: '',
-    authSign: '',
-    workerSignLabel: 'Worker Signature',
-    authSignLabel: 'Authorized Signature'
-  },
-  workers: [
-    { id: 'w1', name: '', card: '', address: '' }
-  ],
-  selectedWorkerId: 'w1',
-  selectedMonth: '2026-12',
-  sectionHidden: false,
-  calcHidden: false,
-  records: {}
-};
 
 function parseMonthToIndex(ym) {
   if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return null;
@@ -983,6 +977,28 @@ function updateRetentionBanner(pruned = 0) {
     : `3 महीने का डेटा सुरक्षित रखा जाता है (सक्रिय रिकॉर्ड: ${activeCount})।`;
 }
 
+function createDefaultState() {
+  return {
+    company: {
+      name: '',
+      addr: '',
+      authSign: '',
+      workerSignLabel: 'Worker Signature',
+      authSignLabel: 'Authorized Signature'
+    },
+    workers: [
+      { id: 'w1', name: '', card: '', address: '' }
+    ],
+    selectedWorkerId: 'w1',
+    selectedMonth: new Date().toISOString().slice(0, 7),
+    sectionHidden: false,
+    calcHidden: false,
+    records: {}
+  };
+}
+
+let appState = createDefaultState();
+
 function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   let pruned = 0;
@@ -1005,7 +1021,7 @@ function loadState() {
   updateRetentionBanner(pruned);
 }
 
-function persistState() {
+function persistState({ skipCloudSync = false } = {}) {
   const pruned = pruneOldRecords(appState);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   updateRetentionBanner(pruned);
@@ -1014,7 +1030,36 @@ function persistState() {
     const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
     badge.innerText = `✓ Auto-saved (${now})`;
   }
+  if (!skipCloudSync) {
+    window.dispatchEvent(new CustomEvent('attendance-state-changed', {
+      detail: JSON.parse(JSON.stringify(appState))
+    }));
+  }
 }
+
+window.getAttendanceState = () => JSON.parse(JSON.stringify(appState));
+window.addEventListener('attendance-cloud-restore', (event) => {
+  const incoming = event.detail;
+  if (incoming && JSON.stringify(incoming) === JSON.stringify(appState)) return;
+  appState = incoming && Array.isArray(incoming.workers)
+    ? { ...createDefaultState(), ...incoming }
+    : createDefaultState();
+  if (!appState.company) appState.company = createDefaultState().company;
+  if (!appState.workers.length) {
+    appState.workers = createDefaultState().workers;
+    appState.selectedWorkerId = 'w1';
+  }
+  pruneOldRecords(appState);
+  persistState({ skipCloudSync: true });
+  renderCompany();
+  renderWorkerDropdown();
+  applyHideSectionVisibility();
+  applyCalcVisibility();
+  loadCurrentRecord();
+  if (document.getElementById('reportView').style.display === 'flex') {
+    renderMonthlyReport(appState.selectedMonth);
+  }
+});
 
 /* ==================== MAIN SCREEN WORKER ARROWS ==================== */
 function updateQuickWorkerLabel() {
@@ -1605,5 +1650,6 @@ loadCurrentRecord();
     });
  }
 </script>
+<script type="module" src="./cloud-sync.js"></script>
 </body>
 </html>

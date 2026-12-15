@@ -1,9 +1,10 @@
-const CACHE_NAME = 'attendance-card-v4';
+const CACHE_NAME = 'attendance-card-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './cloud-sync.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,6 +29,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).pathname.endsWith('/firebase-config.js')) return;
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
