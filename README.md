@@ -19,6 +19,7 @@
 [![Made in India](https://img.shields.io/badge/Made_in-India-FF9933?style=flat-square)](https://github.com/kgshankar527)
 [![Hindi + English](https://img.shields.io/badge/Language-Hindi_%2B_English-159957?style=flat-square)](https://github.com/kgshankar527/New-prajent-/)
 [![Offline Ready](https://img.shields.io/badge/Mode-Offline_Ready-16A34A?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
+[![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=flat-square)](https://kgshankar527.github.io/New-prajent-/)
 [![Tech](https://img.shields.io/badge/Tech-HTML5_%7C_CSS3_%7C_JavaScript-EA580C?style=flat-square&logo=html5&logoColor=white)](https://github.com/kgshankar527/New-prajent-/)
 [![Stars](https://img.shields.io/github/stars/kgshankar527/New-prajent-?style=flat-square&color=F4B400&label=Stars)](https://github.com/kgshankar527/New-prajent-/stargazers)
 [![Issues](https://img.shields.io/github/issues/kgshankar527/New-prajent-?style=flat-square&color=EF4444&label=Issues)](https://github.com/kgshankar527/New-prajent-/issues)
@@ -53,15 +54,12 @@
 - [✨ परिचय](#-परिचय)
 - [🆕 इस New Version में क्या नया है?](#-इस-new-version-में-क्या-नया-है)
 - [🚀 मुख्य सुविधाएँ](#-मुख्य-सुविधाएँ)
+- [📱 PWA इंस्टॉल कैसे करें](#-pwa-इंसटॉल-कैसे-करें)
 - [📸 स्क्रीनशॉट](#-screenshots)
 - [⚡ शुरुआत कैसे करें](#-शुरुआत-कैसे-करें)
-- [📖 उपयोग करने का तरीका](#-उपयोग-करने-का-तरीका)
-- [🧮 सैलरी कैलकुलेशन](#-सैलरी-कैलकुलेशन)
 - [💾 डेटा, बैकअप और गोपनीयता](#-डेटा-बैकअप-और-गोपनीयता)
 - [📁 प्रोजेक्ट स्ट्रक्चर](#-प्रोजेक्ट-स्ट्रक्चर)
-- [🛠️ टेक्नोलॉजी](#️-टेक्नोलॉजी)
-- [🔗 Links](#-links)
-- [💬 समस्या या सुझाव](#-समस्या-या-सुझाव)
+- [🛠️ टेक्नोलॉजी](#-टेक्नोलॉजी)
 
 ---
 
@@ -95,6 +93,8 @@
 | 👁️ **Show Section / Show Calc** | ⚠️ बेसिक था | Section और Calculation को Hide / Show करो |
 | 🔗 **Links & Channels** | ❌ नहीं था | Instagram, YouTube, GitHub — एक क्लिक में |
 | 🧹 **Reset Month Data** | ⚠️ था | अब Menu में साफ़ बटन के साथ |
+| 📱 **Installable PWA** | ❌ नहीं था | अब Android, iPhone और Desktop पर ऐप की तरह इंस्टॉल होगा |
+| 🌐 **Offline Support** | ❌ नहीं था | Service Worker ऐप की Core Files को Cache करता है |
 
 ---
 
@@ -137,6 +137,41 @@
 | 📸 **Instagram** | तुम्हारे Instagram Page पर |
 | ▶️ **YouTube** | तुम्हारे YouTube Channel पर |
 | 💻 **GitHub Repository** | इस Project के GitHub Repo पर |
+
+---
+
+## 📱 PWA इंस्टॉल कैसे करें
+
+यह Project एक Progressive Web App (PWA) है। इसे वेबसाइट की तरह या फोन/कंप्यूटर पर **Standalone App** की तरह इस्तेमाल किया जा सकता है।
+
+### 🤖 Android — Chrome
+
+1. [Live App](https://kgshankar527.github.io/New-prajent-/) खोलें।
+2. Address Bar में **Install App** या **Add to Home screen** चुनें।
+3. नहीं दिखे तो Chrome Menu (**⋮**) → **Install app** → **Install** पर जाएँ।
+
+### 🍎 iPhone / iPad — Safari
+
+1. Safari में [Live App](https://kgshankar527.github.io/New-prajent-/) खोलें।
+2. **Share** बटन दबाएँ।
+3. **Add to Home Screen** चुनें।
+4. नाम Confirm करके **Add** दबाएँ।
+
+### 🖥️ Desktop — Chrome / Edge
+
+1. Live App खोलें।
+2. Address Bar के right side में **Install** icon दबाएँ।
+3. या Browser Menu → **Install Kgshankar Attendance Card** चुनें।
+
+### PWA में शामिल
+
+- Standalone Fullscreen Display
+- Home Screen / App Icon
+- Offline Core Assets Cache
+- App Theme और Hindi Web Manifest
+- Service Worker के ज़रिए Automatic Update और Cache Cleanup
+
+**महत्वपूर्ण:** PWA को GitHub Pages पर `HTTPS` में चलाएं। Local file खोलने पर कुछ browsers में Offline या Install features काम नहीं करेंगे।
 
 ---
 
@@ -184,7 +219,45 @@
 ### 💻 अपने डिवाइस पर चलाएँ
 
 ```bash
-# 1. index.html डाउनलोड करो
-# 2. Chrome / Edge / Firefox / Safari में खोलो
-# 3. कोई Install, Build या Server नहीं चाहिए
+git clone https://github.com/kgshankar527/New-prajent-.git
+cd New-prajent-
+
+# PWA features और install prompt को locally verify करने के लिए
+python3 -m http.server 8080
 ```
+
+फिर browser में `http://localhost:8080` खोलें। PWA की Install और Offline Testing के लिए local HTTP Server बेहतर है।
+
+---
+
+## 💾 डेटा, बैकअप और गोपनीयता
+
+- Worker और Attendance Data browser के **Local Storage** में अपने आप Save होता है।
+- **Backup** बटन से JSON file Download करके दूसरा device या पुराना data Restore किया जा सकता है।
+- **Google Drive Backup** उपलब्ध होने पर data सीधे connected account में Save किया जा सकता है।
+- Browser data/Cache हटाने या नया browser/profile इस्तेमाल करने से local data हट या बदल सकता है—महत्वपूर्ण data की नियमित JSON Backup लें।
+
+---
+
+## 📁 प्रोजेक्ट स्ट्रक्चर
+
+```text
+New-prajent-/
+├── index.html       # App UI और Application Logic
+├── manifest.json    # PWA Name, Icon, Display और Start URL
+├── sw.js            # Offline Cache और Service Worker
+├── icon.svg         # PWA App Icon
+├── screenshots/     # README और Project Screenshots
+└── README.md        # Project Documentation
+```
+
+---
+
+## 🛠️ टेक्नोलॉजी
+
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Web App Manifest
+- Service Worker / Cache Storage
+- Browser Local Storage
