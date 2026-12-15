@@ -32,10 +32,8 @@ if (!hasFirebaseConfig) {
       {
         getAuth,
         GoogleAuthProvider,
-        getRedirectResult,
         onAuthStateChanged,
         signInWithPopup,
-        signInWithRedirect,
         signOut
       },
       { getFirestore, doc, getDoc, onSnapshot, serverTimestamp, setDoc }
@@ -52,22 +50,9 @@ if (!hasFirebaseConfig) {
     let unsubscribeSnapshot = null;
     let saveTimer = null;
 
-    getRedirectResult(auth).catch((error) => {
-      console.error('Google redirect sign-in failed:', error);
-      setCloudStatus(`लॉगिन नहीं हो सका: ${error.message}`);
-    });
-
     async function signIn() {
       try {
-        const provider = new GoogleAuthProvider();
-        const useRedirect = window.matchMedia('(display-mode: standalone)').matches ||
-          window.navigator.standalone === true ||
-          window.matchMedia('(max-width: 700px)').matches;
-        if (useRedirect) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          await signInWithPopup(auth, provider);
-        }
+        await signInWithPopup(auth, new GoogleAuthProvider());
       } catch (error) {
         console.error('Google sign-in failed:', error);
         setCloudStatus(`लॉगिन नहीं हो सका: ${error.message}`);
