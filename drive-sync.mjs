@@ -212,10 +212,16 @@ window.addEventListener('attendance-cloud-user-changed', (event) => {
   cloudUid = event.detail?.uid || null;
   if (!cloudUid || cloudUid !== accountUid) clearAccess();
   updateButton();
-  if (enabled && cloudUid === accountUid && !accessToken) {
+  if (!cloudUid) {
+    setStatus(enabled
+      ? 'Drive backup रुका है — Gmail account में लॉगिन करें।'
+      : 'Firebase मुख्य sync रहेगा; Drive Auto Backup चालू करने के लिए Gmail में लॉगिन करें।');
+  } else if (enabled && cloudUid !== accountUid) {
+    setStatus('Google account बदल गया है; Drive backup के लिए सही Gmail account से फिर जुड़ें।');
+  } else if (enabled && !accessToken) {
     setStatus('Drive Auto Backup चालू है, लेकिन दोबारा अनुमति चाहिए। बटन दबाएँ।');
-  } else if (enabled && !cloudUid) {
-    setStatus('Drive backup रुका है — Gmail account में लॉगिन करें।');
+  } else if (!enabled) {
+    setStatus('Gmail जुड़ा है — Firebase मुख्य sync रहेगा; Drive Auto Backup वैकल्पिक है।');
   }
 });
 

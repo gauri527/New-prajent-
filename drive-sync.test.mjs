@@ -18,7 +18,7 @@ test('authorizes and updates the latest additional Drive backup', async () => {
   };
 
   globalThis.window = {
-    attendanceCloudUser: { uid: 'user-1' },
+    attendanceCloudUser: null,
     attendanceCloud: {
       requestDriveAccess: async () => ({ accessToken: 'test-token', uid: 'user-1' })
     },
@@ -51,6 +51,11 @@ test('authorizes and updates the latest additional Drive backup', async () => {
   };
 
   await import(`./drive-sync.mjs?test=${Date.now()}`);
+  await window.attendanceDriveSync.enable();
+  listeners.get('attendance-cloud-user-changed')({
+    detail: { uid: 'user-1', email: 'worker@example.com' }
+  });
+  assert.match(status.textContent, /Gmail जुड़ा है/);
   await window.attendanceDriveSync.enable();
   await window.attendanceDriveSync.syncNow();
   state.records['w1_2026-12'].rows[0].st = 'A';
