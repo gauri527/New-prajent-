@@ -3,6 +3,7 @@ import {
   equalAttendanceState,
   mergeAttendanceState
 } from './state-merge.mjs';
+import { createDriveAccessRequester } from './drive-auth.mjs';
 
 const CLOUD_OWNER_KEY = 'vp_attendance_cloud_owner';
 const CLOUD_SYNCED_STATE_KEY = 'vp_attendance_cloud_synced_state';
@@ -32,22 +33,6 @@ function readSyncedState(user) {
     console.error('Could not read the last synced state:', error);
     return null;
   }
-}
-
-async function requestDriveAccess() {
-  const user = auth.currentUser;
-  if (!user) throw new Error('पहले Gmail से लॉगिन करें।');
-  const provider = new GoogleAuthProvider();
-  provider.addScope('https://www.googleapis.com/auth/drive.file');
-  const result = await reauthenticateWithPopup(user, provider);
-  if (result.user.uid !== user.uid) {
-    throw new Error('Google account बदल गया; Drive sync नहीं जोड़ा गया।');
-  }
-  const credential = GoogleAuthProvider.credentialFromResult(result);
-  if (!credential?.accessToken) {
-    throw new Error('Google Drive access token नहीं मिला। फिर से अनुमति दें।');
-  }
-  return { accessToken: credential.accessToken, uid: user.uid };
 }
 
 function storeSyncedState(state, user) {
@@ -114,6 +99,11 @@ if (!hasFirebaseConfig) {
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const requestDriveAccess = createDriveAccessRequester({
+      auth,
+      GoogleAuthProvider,
+      reauthenticateWithPopup
+    });
     let activeUser = null;
     let unsubscribeSnapshot = null;
     let saveTimer = null;
