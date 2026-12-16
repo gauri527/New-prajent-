@@ -2,7 +2,7 @@ const ENABLED_KEY = 'vp_attendance_drive_sync_enabled';
 const ACCOUNT_KEY = 'vp_attendance_drive_sync_account';
 const APP_PROPERTY_KEY = 'vpAttendanceCard';
 const APP_PROPERTY_VALUE = 'automaticBackup';
-const BACKUP_NAME = 'VP Attendance Card Auto Sync.json';
+const BACKUP_NAME = 'VP Attendance Card Auto Backup.json';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
 const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
 
@@ -26,10 +26,10 @@ function setStatus(message) {
 function updateButton() {
   const connected = Boolean(accessToken && cloudUid && cloudUid === accountUid);
   toggleButton.textContent = connected
-    ? '⏸️ Google Drive Auto Sync बंद करें'
+    ? '⏸️ Google Drive Auto Backup बंद करें'
     : enabled
       ? '🔐 Google Drive से फिर जुड़ें'
-      : '☁️ Google Drive Auto Sync चालू करें';
+      : '☁️ Google Drive Auto Backup चालू करें';
 }
 
 function clearAccess() {
@@ -66,7 +66,7 @@ async function enableOrReconnect() {
     localStorage.setItem(ENABLED_KEY, 'true');
     localStorage.setItem(ACCOUNT_KEY, accountUid);
     updateButton();
-    setStatus('Google Drive जुड़ गया — backup sync शुरू हो रहा है…');
+    setStatus('Google Drive जुड़ गया — अतिरिक्त backup शुरू हो रहा है…');
     scheduleSave(0);
   } catch (error) {
     console.error('Google Drive authorization failed:', error);
@@ -86,7 +86,7 @@ function disableSync() {
   retryTimer = null;
   accountUid = null;
   clearAccess();
-  setStatus('Google Drive Auto Sync बंद है।');
+  setStatus('Google Drive Auto Backup बंद है।');
 }
 
 async function driveRequest(url, options = {}) {
@@ -177,8 +177,8 @@ async function saveLatestState() {
     clearTimeout(retryTimer);
     retryTimer = null;
   } catch (error) {
-    console.error('Google Drive auto-sync failed:', error);
-    setStatus(`Drive sync नहीं हुआ: ${error.message}`);
+    console.error('Google Drive auto-backup failed:', error);
+    setStatus(`Drive backup नहीं हुआ: ${error.message}`);
     if (enabled && accessToken && error.retryable !== false) {
       clearTimeout(retryTimer);
       retryTimer = setTimeout(saveLatestState, retryDelay);
@@ -213,17 +213,17 @@ window.addEventListener('attendance-cloud-user-changed', (event) => {
   if (!cloudUid || cloudUid !== accountUid) clearAccess();
   updateButton();
   if (enabled && cloudUid === accountUid && !accessToken) {
-    setStatus('Drive Auto Sync चालू है, लेकिन दोबारा अनुमति चाहिए। बटन दबाएँ।');
+    setStatus('Drive Auto Backup चालू है, लेकिन दोबारा अनुमति चाहिए। बटन दबाएँ।');
   } else if (enabled && !cloudUid) {
-    setStatus('Drive sync रुका है — Gmail account में लॉगिन करें।');
+    setStatus('Drive backup रुका है — Gmail account में लॉगिन करें।');
   }
 });
 
 updateButton();
 if (enabled) {
-  setStatus('Drive Auto Sync चालू है; इस browser session में Drive से फिर जुड़ें।');
+  setStatus('Drive Auto Backup चालू है; इस browser session में Drive से फिर जुड़ें।');
 } else {
-  setStatus('चालू करने पर बदलावों का नवीनतम backup Google Drive में अपने-आप अपडेट होगा।');
+  setStatus('Firebase मुख्य sync रहेगा; Drive में नवीनतम अतिरिक्त backup अपने-आप अपडेट होगा।');
 }
 
 window.attendanceDriveSync = {

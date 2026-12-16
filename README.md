@@ -3,9 +3,9 @@
 # 📋 VP Attendance Card — New Version
 
 ### 🌺 Vishwakarma Packers 🌺
-### स्मार्ट अटेंडेंस + सैलरी + WhatsApp + Google Drive Auto Sync
+### स्मार्ट अटेंडेंस + सैलरी + WhatsApp + Google Drive Auto Backup
 
-**अब और भी Smart — Menu, WhatsApp Summary और Drive Auto Sync के साथ।**
+**अब और भी Smart — Menu, WhatsApp Summary और Drive Auto Backup के साथ।**
 
 <br>
 
@@ -88,7 +88,7 @@
 |---|---|---|
 | ⚙️ **Menu & Settings Drawer** | ❌ नहीं था | सारे Controls एक Side Menu में |
 | 💬 **WhatsApp Summary** | ❌ नहीं था | सैलरी Summary सीधे WhatsApp पर भेजो |
-| ☁️ **Google Drive Auto Sync** | ❌ नहीं था | हर बदलाव के बाद नवीनतम backup Drive में अपडेट करो |
+| ☁️ **Google Drive Auto Backup** | ❌ नहीं था | मुख्य Firebase sync के साथ नवीनतम अतिरिक्त backup Drive में अपडेट करो |
 | 💾 **3-Month Data Safe** | ❌ नहीं था | 3 महीने का डेटा सुरक्षित रखा जाता है |
 | 🔀 **Conflict Handling** | ❌ नहीं था | अलग बदलाव अपने-आप merge; एक ही फ़ील्ड के टकराव पर चुनाव |
 | 👁️ **Show Section / Show Calc** | ⚠️ बेसिक था | Section और Calculation को Hide / Show करो |
@@ -130,7 +130,7 @@
 | ☁️ **Automatic Cloud Sync** | बदलाव Firestore में सेव होते हैं और दूसरे डिवाइस पर दिखाई देते हैं |
 | 💾 **Backup** | JSON Backup File Download करो |
 | 📂 **Restore** | पुरानी Backup File से Data वापस लाओ |
-| ☁️ **Google Drive Auto Sync** | एक ही नवीनतम JSON backup Drive में अपने-आप अपडेट करो |
+| ☁️ **Google Drive Auto Backup** | Firebase मुख्य sync रहेगा; Drive में एक ही नवीनतम JSON backup अपने-आप अपडेट होगा |
 | ☁️ **Google Drive Backup** | JSON backup को download/share करके manually Drive में save करो |
 | 🔄 **Reset Month Data** | चुने महीने का Data साफ़ करो |
 | ✅ **Auto-saved** | हर बदलाव अपने आप Save होता है |
@@ -239,8 +239,8 @@ python3 -m http.server 8080
 
 - Worker और Attendance Data browser के **Local Storage** में अपने आप Save होता है।
 - **Backup** बटन से JSON file Download करके दूसरा device या पुराना data Restore किया जा सकता है।
-- **Google Drive Auto Sync** चालू करने पर एक ही JSON backup file हर बदलाव के बाद Google Drive में अपडेट होती है। यह backup एक-तरफ़ा है; Drive से data restore करना अभी भी मैन्युअल है।
-- Auto Sync के लिए Google Drive API enable करें और app के Google sign-in के बाद Drive access की अनुमति दें। App केवल `drive.file` scope मांगता है और अपना बनाया हुआ backup file ही बदलता है। Access token browser memory में रहता है; नया browser session या token expiry के बाद Drive Auto Sync button से फिर जुड़ें।
+- **Firebase मुख्य multi-device sync है। Google Drive Auto Backup** केवल अतिरिक्त, एक-तरफ़ा backup है: एक JSON backup file हर बदलाव के बाद Drive में अपडेट होती है। Drive से app में data sync या restore नहीं होता; restore मैन्युअल है।
+- Auto Backup के लिए Google Drive API enable करें और app के Google sign-in के बाद Drive access की अनुमति दें। App केवल `drive.file` scope मांगता है और अपना बनाया हुआ backup file ही बदलता है। Access token browser memory में रहता है; नया browser session या token expiry के बाद Drive Auto Backup button से फिर जुड़ें।
 - Browser data/Cache हटाने या नया browser/profile इस्तेमाल करने से local data हट या बदल सकता है—महत्वपूर्ण data की नियमित JSON Backup लें।
 - Gmail से login करने पर attendance data Firebase Firestore में आपके user ID के अंतर्गत sync होता है। Logout करने से cloud data नहीं मिटता; app uninstall/reinstall के बाद उसी Google account से login करने पर cloud data वापस आता है।
 - पहली बार login पर, यदि उस account का cloud record नहीं है, तो मौजूदा local data cloud में copy होगा। यदि account का cloud record पहले से है, तो वही इस device पर restore होगा।
@@ -250,7 +250,7 @@ python3 -m http.server 8080
   2. Firestore Database बनाएं और Firebase Web App config के `apiKey`, `authDomain`, `projectId`, `appId` को `firebase-config.js` में भरें। ये browser-side settings हैं; API key को Google Cloud Console में अपनी site domains तक restrict करें।
   3. Firebase Authentication के Authorized domains में `kgshankar527.github.io` जोड़ें।
   4. Firebase CLI से project select करके `firebase deploy --only firestore:rules` चलाएं। `firestore.rules` हर login user को सिर्फ अपने `users/{uid}` document तक सीमित रखता है।
-- Google Cloud Console में इसी Firebase project के लिए **Google Drive API** enable करें। **OAuth consent screen / Data Access** में `https://www.googleapis.com/auth/drive.file` scope जोड़ें, यदि वह पहले से उपलब्ध न हो। फिर app में Gmail login करके **Google Drive Auto Sync चालू करें** और Drive permission स्वीकार करें। पहली permission के बाद Drive में `VP Attendance Card Auto Sync.json` बनेगी; बाद के बदलाव उसी file को अपडेट करेंगे।
+- Google Cloud Console में इसी Firebase project के लिए **Google Drive API** enable करें। **OAuth consent screen / Data Access** में `https://www.googleapis.com/auth/drive.file` scope जोड़ें, यदि वह पहले से उपलब्ध न हो। फिर app में Gmail login करके **Google Drive Auto Backup चालू करें** और Drive permission स्वीकार करें। Firebase ही मुख्य sync रहेगा। पहली permission के बाद Drive में `VP Attendance Card Auto Backup.json` बनेगी; बाद के बदलाव उसी अतिरिक्त backup file को अपडेट करेंगे।
 - Cloud sync के लिए internet और Firebase setup चाहिए। Offline में local save चलता रहेगा; internet लौटने पर sync अपने-आप retry होगा। एक ही field पर टकराव सुलझाने तक Cloud sync रुका रहता है; चुना हुआ मान और बाकी non-conflicting बदलाव फिर sync होते हैं।
 
 ---
@@ -264,7 +264,7 @@ New-prajent-/
 ├── sw.js            # Offline Cache और Service Worker
 ├── firebase-config.js # Firebase Web App की public client settings
 ├── cloud-sync.js    # Google login और Firestore sync
-├── drive-sync.mjs   # Google Drive में latest backup का automatic sync
+├── drive-sync.mjs   # Google Drive में नवीनतम अतिरिक्त backup
 ├── state-merge.mjs # तीन-तरफ़ा conflict-aware data merge
 ├── state-merge.test.mjs # Merge और conflict-resolution tests
 ├── firestore.rules  # Per-user Firestore access control

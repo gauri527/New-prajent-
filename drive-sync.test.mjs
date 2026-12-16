@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-test('authorizes and uploads the latest state to the app-owned Drive backup', async () => {
+test('authorizes and updates the latest additional Drive backup', async () => {
   const storage = new Map();
   const calls = [];
   const listeners = new Map();
@@ -42,7 +42,7 @@ test('authorizes and uploads the latest state to the app-owned Drive backup', as
         ok: true,
         status: 200,
         json: async () => ({
-          files: fileExists ? [{ id: 'drive-file-1', name: 'VP Attendance Card Auto Sync.json' }] : []
+          files: fileExists ? [{ id: 'drive-file-1', name: 'VP Attendance Card Auto Backup.json' }] : []
         })
       };
     }
@@ -63,7 +63,7 @@ test('authorizes and uploads the latest state to the app-owned Drive backup', as
   assert.equal(calls[1].method, 'POST');
   assert.equal(calls[1].headers.Authorization, 'Bearer test-token');
   assert.match(calls[1].headers['Content-Type'], /^multipart\/related; boundary=/);
-  assert.match(calls[1].body, /VP Attendance Card Auto Sync\.json/);
+  assert.match(calls[1].body, /VP Attendance Card Auto Backup\.json/);
   assert.match(calls[1].body, /Worker One/);
   assert.equal(calls[3].method, 'PATCH');
   assert.match(calls[3].url, /drive-file-1\?uploadType=multipart/);
