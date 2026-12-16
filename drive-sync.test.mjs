@@ -75,3 +75,52 @@ test('authorizes and updates the latest additional Drive backup', async () => {
   assert.match(calls[3].body, /"st":"A"/);
   assert.match(status.textContent, /Google Drive पर backup updated/);
 });
+
+test('keeps redirect authorization until Firebase restores the matching user', async () => {
+  const storage = new Map([
+    ['vp_attendance_drive_sync_enabled', 'true'],
+    ['vp_attendance_drive_redirect_pending', 'user-1']
+  ]);
+  const listeners = new Map();
+  const status = { textContent: '' };
+  const button = {
+    textContent: '',
+    disabled: false,
+    addEventListener: (name, callback) => listeners.set(name, callback)
+  };
+  globalThis.window = {
+    attendanceCloudUser: null,
+    attendanceCloudReady: Promise.resolve(),
+    attendanceCloud: {
+      resolveDriveRedirectAccess: async () => ({
+        accessToken: 'redirect-token',
+        uid: 'user-1'
+      })
+    },
+    getAttendanceState: () => ({}),
+    addEventListener: (name, callback) => listeners.set(name, callback)
+  };
+  globalThis.document = {
+    getElementById: (id) => id === 'driveAutoSyncStatus' ? status : button
+  };
+  globalThis.localStorage = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key)
+  };
+  globalThis.setTimeout = () => 1;
+  globalThis.clearTimeout = () => {};
+  await import(`./drive-sync.mjs?redirect-test=${Date.now()}`);
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.match(status.textContent, /Gmail account की पुष्टि हो रही है/);
+  listeners.get('attendance-cloud-user-changed')({ detail: null });
+  assert.match(status.textContent, /Gmail account की पुष्टि हो रही है/);
+  listeners.get('attendance-cloud-user-changed')({
+    detail: { uid: 'user-1', email: 'worker@example.com' }
+  });
+
+  assert.match(button.textContent, /Auto Backup बंद करें/);
+  assert.match(status.textContent, /Google Drive जुड़ गया/);
+  assert.equal(storage.get('vp_attendance_drive_sync_enabled'), 'true');
+});
