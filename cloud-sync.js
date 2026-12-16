@@ -1,5 +1,12 @@
+import {
+  applyConflictChoice,
+  equalAttendanceState,
+  mergeAttendanceState
+} from './state-merge.mjs';
+
 const CLOUD_OWNER_KEY = 'vp_attendance_cloud_owner';
 const CLOUD_SYNCED_STATE_KEY = 'vp_attendance_cloud_synced_state';
+const CLOUD_CONFLICT_KEY = 'vp_attendance_cloud_conflict';
 const firebaseConfig = window.firebaseConfig || {};
 const cloudStatus = document.getElementById('cloudAccountStatus');
 const signInButton = document.getElementById('cloudSignInBtn');
@@ -12,6 +19,46 @@ function setCloudStatus(message) {
 function setAccountUI(user) {
   signInButton.hidden = Boolean(user);
   signOutButton.hidden = !user;
+}
+
+function readSyncedState(user) {
+  if (localStorage.getItem(CLOUD_OWNER_KEY) !== user.uid) return null;
+  const raw = localStorage.getItem(CLOUD_SYNCED_STATE_KEY);
+  if (raw === null) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    console.error('Could not read the last synced state:', error);
+    return null;
+  }
+}
+
+function storeSyncedState(state, user) {
+  localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
+  localStorage.setItem(CLOUD_SYNCED_STATE_KEY, JSON.stringify(state));
+}
+
+function statesEqual(left, right) {
+  return equalAttendanceState(left, right);
+}
+
+function announceConflicts(conflict) {
+  queueMicrotask(() => {
+    window.dispatchEvent(new CustomEvent('attendance-cloud-conflict', {
+      detail: { conflicts: conflict.conflicts }
+    }));
+  });
+  setCloudStatus(`⚠️ ${conflict.conflicts.length} बदलावों में टकराव है — कृपया चुनें।`);
+}
+
+function restoreCloudState(state) {
+  if (state !== null &&
+      (!state || typeof state !== 'object' || !Array.isArray(state.workers))) {
+    setCloudStatus('Cloud backup का format सही नहीं है; local data सुरक्षित है।');
+    return false;
+  }
+  window.dispatchEvent(new CustomEvent('attendance-cloud-restore', { detail: state }));
+  return true;
 }
 
 const hasFirebaseConfig = ['apiKey', 'authDomain', 'projectId', 'appId']
@@ -36,7 +83,7 @@ if (!hasFirebaseConfig) {
         signInWithPopup,
         signOut
       },
-      { getFirestore, doc, getDoc, onSnapshot, serverTimestamp, setDoc }
+      { getFirestore, doc, getDoc, onSnapshot, runTransaction, serverTimestamp }
     ] = await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
       import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
@@ -49,6 +96,8 @@ if (!hasFirebaseConfig) {
     let activeUser = null;
     let unsubscribeSnapshot = null;
     let saveTimer = null;
+    let syncQueue = Promise.resolve();
+    let pendingConflict = null;
 
     async function signIn() {
       try {
@@ -68,23 +117,110 @@ if (!hasFirebaseConfig) {
       }
     }
 
-    function restoreCloudState(state) {
-      if (state !== null &&
-          (!state || typeof state !== 'object' || !Array.isArray(state.workers))) {
-        setCloudStatus('Cloud backup का format सही नहीं है; local data सुरक्षित है।');
-        return false;
+    async function syncCurrentState(user) {
+      if (activeUser?.uid !== user.uid || pendingConflict) return;
+
+      const localState = window.getAttendanceState();
+      const baseState = readSyncedState(user);
+      const userDocument = doc(db, 'users', user.uid);
+      const result = await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(userDocument);
+        const cloudState = snapshot.exists() ? snapshot.data().state : null;
+
+        if (cloudState === null) {
+          transaction.set(userDocument, {
+            state: localState,
+            updatedAt: serverTimestamp()
+          });
+          return { state: localState, conflicts: [], cloudState: null };
+        }
+
+        if (baseState === null) {
+          return { state: cloudState, conflicts: [], adoptRemote: true };
+        }
+
+        const merged = mergeAttendanceState(baseState, localState, cloudState);
+        if (merged.conflicts.length > 0) {
+          return {
+            state: merged.state,
+            conflicts: merged.conflicts,
+            cloudState
+          };
+        }
+
+        if (!statesEqual(merged.state, cloudState)) {
+          transaction.set(userDocument, {
+            state: merged.state,
+            updatedAt: serverTimestamp()
+          });
+        }
+        return { state: merged.state, conflicts: [], cloudState };
+      });
+
+      if (activeUser?.uid !== user.uid) return;
+
+      if (result.adoptRemote) {
+        restoreCloudState(result.state);
+        storeSyncedState(result.state, user);
+        return;
       }
-      window.dispatchEvent(new CustomEvent('attendance-cloud-restore', { detail: state }));
-      return true;
+
+      if (result.conflicts.length > 0) {
+        if (!statesEqual(window.getAttendanceState(), localState)) {
+          setTimeout(() => requestSync(user), 0);
+          return;
+        }
+        pendingConflict = {
+          uid: user.uid,
+          cloudState: result.cloudState,
+          mergedState: result.state,
+          conflicts: result.conflicts
+        };
+        localStorage.setItem(CLOUD_CONFLICT_KEY, JSON.stringify(pendingConflict));
+        if (!statesEqual(result.state, localState)) restoreCloudState(result.state);
+        announceConflicts(pendingConflict);
+        return;
+      }
+
+      storeSyncedState(result.state, user);
+      if (!statesEqual(window.getAttendanceState(), localState)) {
+        setTimeout(() => requestSync(user), 0);
+      } else if (!statesEqual(result.state, localState)) {
+        restoreCloudState(result.state);
+      }
+      setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
     }
 
-    async function saveCloudState(state, user) {
-      const userDocument = doc(db, 'users', user.uid);
-      await setDoc(userDocument, { state, updatedAt: serverTimestamp() });
-      localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
-      localStorage.setItem(CLOUD_SYNCED_STATE_KEY, JSON.stringify(state));
-      setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud में सुरक्षित`);
+    function requestSync(user = activeUser) {
+      if (!user || activeUser?.uid !== user.uid || pendingConflict) return;
+      syncQueue = syncQueue
+        .then(() => syncCurrentState(user))
+        .catch((error) => {
+          console.error('Cloud sync failed:', error);
+          setCloudStatus(`Cloud sync में समस्या: ${error.message} — local data सुरक्षित है।`);
+        });
+      return syncQueue;
     }
+
+    window.attendanceCloud = {
+      signIn,
+      signOut: signOutFromCloud,
+      resolveConflicts(choices) {
+        if (!pendingConflict || activeUser?.uid !== pendingConflict.uid) return;
+        const conflict = pendingConflict;
+        const state = window.getAttendanceState();
+        conflict.conflicts.forEach((item, index) => {
+          const selected = choices[index] === 'remote' ? item.remote : item.local;
+          applyConflictChoice(state, item, selected);
+        });
+        storeSyncedState(conflict.cloudState, activeUser);
+        pendingConflict = null;
+        localStorage.removeItem(CLOUD_CONFLICT_KEY);
+        restoreCloudState(state);
+        setCloudStatus('चुने गए बदलाव Cloud में sync हो रहे हैं…');
+        requestSync();
+      }
+    };
 
     onAuthStateChanged(auth, async (user) => {
       clearTimeout(saveTimer);
@@ -93,6 +229,7 @@ if (!hasFirebaseConfig) {
         unsubscribeSnapshot = null;
       }
       activeUser = user;
+      pendingConflict = null;
       setAccountUI(user);
 
       if (!user) {
@@ -104,37 +241,61 @@ if (!hasFirebaseConfig) {
       const userDocument = doc(db, 'users', user.uid);
 
       try {
-        const snapshot = await getDoc(userDocument);
-        if (snapshot.exists()) {
-          const cloudState = snapshot.data().state;
-          const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
-          const lastSyncedState = localStorage.getItem(CLOUD_SYNCED_STATE_KEY);
-          const localState = window.getAttendanceState();
-          const hasUnsyncedLocalChanges = previousOwner === user.uid &&
-            lastSyncedState !== null &&
-            JSON.stringify(localState) !== lastSyncedState;
-          if (hasUnsyncedLocalChanges) {
-            await saveCloudState(localState, user);
-          } else {
-            if (!restoreCloudState(cloudState)) return;
-            localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
-            localStorage.setItem(CLOUD_SYNCED_STATE_KEY, JSON.stringify(cloudState));
+        const savedConflict = localStorage.getItem(CLOUD_CONFLICT_KEY);
+        if (savedConflict) {
+          try {
+            const parsedConflict = JSON.parse(savedConflict);
+            if (parsedConflict.uid === user.uid && Array.isArray(parsedConflict.conflicts)) {
+              pendingConflict = parsedConflict;
+              if (parsedConflict.mergedState) restoreCloudState(parsedConflict.mergedState);
+              announceConflicts(pendingConflict);
+            }
+          } catch (error) {
+            console.error('Could not restore pending cloud conflicts:', error);
+            localStorage.removeItem(CLOUD_CONFLICT_KEY);
           }
-        } else {
-          const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
-          if (previousOwner && previousOwner !== user.uid) {
-            restoreCloudState(null);
-          }
-          await saveCloudState(window.getAttendanceState(), user);
         }
 
+        if (!pendingConflict) {
+          const snapshot = await getDoc(userDocument);
+          if (activeUser?.uid !== user.uid) return;
+          if (snapshot.exists()) {
+            const cloudState = snapshot.data().state;
+            const baseState = readSyncedState(user);
+            const hasUnsyncedLocalChanges = baseState !== null &&
+              !statesEqual(window.getAttendanceState(), baseState);
+            if (hasUnsyncedLocalChanges) {
+              await requestSync(user);
+            } else {
+              if (!restoreCloudState(cloudState)) return;
+              storeSyncedState(cloudState, user);
+            }
+          } else {
+            const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
+            if (previousOwner && previousOwner !== user.uid) {
+              restoreCloudState(null);
+            }
+            localStorage.removeItem(CLOUD_SYNCED_STATE_KEY);
+            localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
+            await requestSync(user);
+          }
+        }
+
+        if (activeUser?.uid !== user.uid) return;
         unsubscribeSnapshot = onSnapshot(userDocument, (updatedSnapshot) => {
           if (!updatedSnapshot.exists() || updatedSnapshot.metadata.hasPendingWrites) return;
           const updatedState = updatedSnapshot.data().state;
-          if (restoreCloudState(updatedState)) {
-            localStorage.setItem(CLOUD_OWNER_KEY, user.uid);
-            localStorage.setItem(CLOUD_SYNCED_STATE_KEY, JSON.stringify(updatedState));
-            setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
+          if (pendingConflict) return;
+          const baseState = readSyncedState(user);
+          const localState = window.getAttendanceState();
+          if (baseState !== null && statesEqual(updatedState, baseState)) return;
+          if (baseState !== null && statesEqual(localState, baseState)) {
+            if (restoreCloudState(updatedState)) {
+              storeSyncedState(updatedState, user);
+              setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
+            }
+          } else {
+            requestSync(user);
           }
         }, (error) => {
           console.error('Cloud sync listener failed:', error);
@@ -146,29 +307,99 @@ if (!hasFirebaseConfig) {
       }
     });
 
-    window.addEventListener('attendance-state-changed', (event) => {
-      if (!activeUser) return;
+    window.addEventListener('attendance-state-changed', () => {
+      if (!activeUser || pendingConflict) return;
       clearTimeout(saveTimer);
-      const state = event.detail;
       const user = activeUser;
-      saveTimer = setTimeout(() => {
-        saveCloudState(state, user).catch((error) => {
-          console.error('Cloud save failed:', error);
-          setCloudStatus(`Cloud में save नहीं हुआ: ${error.message} — local data सुरक्षित है।`);
-        });
-      }, 500);
+      saveTimer = setTimeout(() => requestSync(user), 500);
     });
 
     window.addEventListener('online', () => {
-      if (!activeUser) return;
-      saveCloudState(window.getAttendanceState(), activeUser).catch((error) => {
-        console.error('Cloud sync retry failed:', error);
-        setCloudStatus(`Cloud sync फिर शुरू नहीं हुआ: ${error.message}`);
-      });
+      if (activeUser) requestSync(activeUser);
     });
 
-    window.attendanceCloud = { signIn, signOut: signOutFromCloud };
-    setCloudStatus('Firebase तैयार है — Gmail से लॉगिन करें।');
+    window.addEventListener('attendance-cloud-conflict-resolved', () => {
+      const dialog = document.getElementById('cloudConflictDialog');
+      if (dialog?.open) dialog.close();
+    });
+
+    window.addEventListener('attendance-cloud-conflict', (event) => {
+      const dialog = document.getElementById('cloudConflictDialog');
+      const list = document.getElementById('cloudConflictList');
+      const count = document.getElementById('cloudConflictCount');
+      if (!dialog || !list || !count) return;
+
+      const describePath = (path) => {
+        const fieldNames = {
+          st: 'हाजिरी',
+          at: 'ओवरटाइम',
+          upad: 'उपादेयता',
+          sign: 'हस्ताक्षर',
+          rate: 'दैनिक दर',
+          otRate: 'ओवरटाइम दर',
+          workerSign: 'कर्मचारी हस्ताक्षर',
+          name: 'नाम',
+          card: 'ID',
+          address: 'पता'
+        };
+        if (path[0] === 'records') {
+          const recordKey = path[1] || '';
+          const separator = recordKey.lastIndexOf('_');
+          const workerId = separator < 0 ? recordKey : recordKey.slice(0, separator);
+          const month = separator < 0 ? '' : recordKey.slice(separator + 1);
+          const day = path[2] === 'rows' && /^\d+$/.test(path[3] || '')
+            ? ` · दिन ${Number(path[3]) + 1}`
+            : '';
+          const field = fieldNames[path[path.length - 1]] || path[path.length - 1];
+          return `कर्मचारी ${workerId}${month ? ` · ${month}` : ''}${day} · ${field}`;
+        }
+        return path.map((part) => fieldNames[part] || part).join(' · ');
+      };
+
+      list.replaceChildren();
+      count.textContent = `${event.detail.conflicts.length} जगहों पर दोनों डिवाइसों ने अलग बदलाव किए हैं। हर बदलाव के लिए रखें कि इस डिवाइस का मान चाहिए या Cloud वाला।`;
+      event.detail.conflicts.forEach((conflict, index) => {
+        const item = document.createElement('section');
+        item.className = 'cloud-conflict-item';
+        const title = document.createElement('strong');
+        title.textContent = describePath(conflict.path);
+        item.append(title);
+        for (const [source, label, value] of [
+          ['local', 'इस डिवाइस का बदलाव', conflict.local],
+          ['remote', 'Cloud का बदलाव', conflict.remote]
+        ]) {
+          const option = document.createElement('label');
+          option.className = 'cloud-conflict-option';
+          const input = document.createElement('input');
+          input.type = 'radio';
+          input.name = `cloud-conflict-${index}`;
+          input.value = source;
+          input.checked = source === 'local';
+          const valueText = !value.exists
+            ? 'मिटाया गया'
+            : value.value === null
+              ? 'खाली'
+              : typeof value.value === 'object'
+                ? JSON.stringify(value.value)
+                : String(value.value);
+          const description = document.createElement('span');
+          description.textContent = `${label}: ${valueText}`;
+          option.append(input, description);
+          item.append(option);
+        }
+        list.append(item);
+      });
+      if (!dialog.open) dialog.showModal();
+    });
+
+    document.getElementById('cloudConflictApplyBtn')?.addEventListener('click', () => {
+      const list = document.getElementById('cloudConflictList');
+      const choices = Array.from(list.querySelectorAll('.cloud-conflict-item'), (item) =>
+        item.querySelector('input:checked')?.value || 'local'
+      );
+      window.attendanceCloud.resolveConflicts(choices);
+      window.dispatchEvent(new CustomEvent('attendance-cloud-conflict-resolved'));
+    });
   } catch (error) {
     console.error('Firebase initialization failed:', error);
     signInButton.disabled = true;
