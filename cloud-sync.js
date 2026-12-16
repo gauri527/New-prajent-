@@ -11,6 +11,7 @@ const firebaseConfig = window.firebaseConfig || {};
 const cloudStatus = document.getElementById('cloudAccountStatus');
 const signInButton = document.getElementById('cloudSignInBtn');
 const signOutButton = document.getElementById('cloudSignOutBtn');
+window.attendanceCloudUser = null;
 
 function setCloudStatus(message) {
   cloudStatus.textContent = message;
@@ -31,6 +32,22 @@ function readSyncedState(user) {
     console.error('Could not read the last synced state:', error);
     return null;
   }
+}
+
+async function requestDriveAccess() {
+  const user = auth.currentUser;
+  if (!user) throw new Error('पहले Gmail से लॉगिन करें।');
+  const provider = new GoogleAuthProvider();
+  provider.addScope('https://www.googleapis.com/auth/drive.file');
+  const result = await reauthenticateWithPopup(user, provider);
+  if (result.user.uid !== user.uid) {
+    throw new Error('Google account बदल गया; Drive sync नहीं जोड़ा गया।');
+  }
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  if (!credential?.accessToken) {
+    throw new Error('Google Drive access token नहीं मिला। फिर से अनुमति दें।');
+  }
+  return { accessToken: credential.accessToken, uid: user.uid };
 }
 
 function storeSyncedState(state, user) {
@@ -70,7 +87,10 @@ if (!hasFirebaseConfig) {
   signOutButton.hidden = true;
   window.attendanceCloud = {
     signIn: () => setCloudStatus('पहले firebase-config.js में Firebase project details भरें।'),
-    signOut: () => {}
+    signOut: () => {},
+    requestDriveAccess: async () => {
+      throw new Error('पहले Firebase config और Gmail login पूरा करें।');
+    }
   };
 } else {
   try {
@@ -80,6 +100,7 @@ if (!hasFirebaseConfig) {
         getAuth,
         GoogleAuthProvider,
         onAuthStateChanged,
+        reauthenticateWithPopup,
         signInWithPopup,
         signOut
       },
@@ -162,6 +183,9 @@ if (!hasFirebaseConfig) {
       if (result.adoptRemote) {
         restoreCloudState(result.state);
         storeSyncedState(result.state, user);
+        window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
+          detail: { state: result.state }
+        }));
         return;
       }
 
@@ -188,6 +212,11 @@ if (!hasFirebaseConfig) {
       } else if (!statesEqual(result.state, localState)) {
         restoreCloudState(result.state);
       }
+      if (statesEqual(window.getAttendanceState(), result.state)) {
+        window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
+          detail: { state: result.state }
+        }));
+      }
       setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
     }
 
@@ -205,6 +234,7 @@ if (!hasFirebaseConfig) {
     window.attendanceCloud = {
       signIn,
       signOut: signOutFromCloud,
+      requestDriveAccess,
       resolveConflicts(choices) {
         if (!pendingConflict || activeUser?.uid !== pendingConflict.uid) return;
         const conflict = pendingConflict;
@@ -231,6 +261,12 @@ if (!hasFirebaseConfig) {
       activeUser = user;
       pendingConflict = null;
       setAccountUI(user);
+      window.attendanceCloudUser = user
+        ? { uid: user.uid, email: user.email || '' }
+        : null;
+      window.dispatchEvent(new CustomEvent('attendance-cloud-user-changed', {
+        detail: window.attendanceCloudUser
+      }));
 
       if (!user) {
         setCloudStatus('लॉगिन नहीं है — डेटा इस डिवाइस पर ही सेव होगा।');
@@ -269,6 +305,9 @@ if (!hasFirebaseConfig) {
             } else {
               if (!restoreCloudState(cloudState)) return;
               storeSyncedState(cloudState, user);
+              window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
+                detail: { state: cloudState }
+              }));
             }
           } else {
             const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
@@ -292,6 +331,9 @@ if (!hasFirebaseConfig) {
           if (baseState !== null && statesEqual(localState, baseState)) {
             if (restoreCloudState(updatedState)) {
               storeSyncedState(updatedState, user);
+              window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
+                detail: { state: updatedState }
+              }));
               setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
             }
           } else {

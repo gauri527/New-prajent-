@@ -946,7 +946,9 @@
   <div class="drawer-section">
     <div class="drawer-sec-title">💾 3-Month Data & Drive</div>
     <div class="retention-note" id="retentionStatus">3 महीने का डेटा सुरक्षित रखा जाता है।</div>
+    <div class="retention-note" id="driveAutoSyncStatus" role="status">Google Drive Auto Backup तैयार हो रहा है…</div>
     <div class="drawer-btn-grid">
+      <button class="d-btn bg-gdrive d-btn-full" id="driveAutoSyncBtn" type="button">☁️ Google Drive Auto Backup</button>
       <button class="d-btn bg-backup" onclick="exportBackup()">💾 Backup</button>
       <button class="d-btn bg-restore" onclick="document.getElementById('importFile').click()">📂 Restore</button>
       <button class="d-btn bg-gdrive d-btn-full" onclick="backupToGoogleDrive()">☁️ Google Drive Backup</button>
@@ -1688,5 +1690,6 @@ loadCurrentRecord();
  }
 </script>
 <script type="module" src="./cloud-sync.js"></script>
+<script type="module" src="./drive-sync.mjs"></script>
 </body>
 </html>
