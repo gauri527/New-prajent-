@@ -976,36 +976,10 @@
   <button class="cloud-conflict-apply" id="cloudConflictApplyBtn" type="button">चुने हुए बदलाव लागू करें</button>
 </dialog>
 
+<script src="./app-state.js"></script>
 <script>
 const STORAGE_KEY = 'vp_attendance_v5';
-const RETENTION_MONTHS = 3;
-
-function parseMonthToIndex(ym) {
-  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return null;
-  const [y, m] = ym.split('-').map(Number);
-  return (y * 12) + (m - 1);
-}
-
-function pruneOldRecords(stateObj) {
-  if (!stateObj || !stateObj.records || typeof stateObj.records !== 'object') return 0;
-  const refMonth = stateObj.selectedMonth || '2026-12';
-  const refIdx = parseMonthToIndex(refMonth);
-  if (refIdx === null) return 0;
-
-  let removedCount = 0;
-  const minAllowedIdx = refIdx - (RETENTION_MONTHS - 1);
-
-  Object.keys(stateObj.records).forEach(key => {
-    const parts = key.split('_');
-    const ym = parts[parts.length - 1];
-    const recIdx = parseMonthToIndex(ym);
-    if (recIdx !== null && (recIdx < minAllowedIdx || recIdx > refIdx + 1)) {
-      delete stateObj.records[key];
-      removedCount++;
-    }
-  });
-  return removedCount;
-}
+const { isValidAttendanceState, pruneOldRecords } = globalThis.AttendanceAppState;
 
 function updateRetentionBanner(pruned = 0) {
   const el = document.getElementById('retentionStatus');
@@ -1044,6 +1018,9 @@ function loadState() {
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
+      if (!isValidAttendanceState(parsed)) {
+        throw new Error('Saved attendance data has an invalid format.');
+      }
       appState = { ...appState, ...parsed };
       if (!appState.company) {
         appState.company = { name: '', addr: '', authSign: '', workerSignLabel: 'Worker Signature', authSignLabel: 'Authorized Signature' };
@@ -1226,9 +1203,9 @@ function importBackup(event) {
   reader.onload = function(e) {
     try {
       const imported = JSON.parse(e.target.result);
-      if (imported && typeof imported === 'object' && Array.isArray(imported.workers)) {
+      if (isValidAttendanceState(imported)) {
         if (confirm('क्या आप इस बैकअप फ़ाइल का डेटा लोड करना चाहते हैं? इससे वर्तमान डेटा अपडेट हो जाएगा।')) {
-          appState = { ...appState, ...imported };
+          appState = { ...createDefaultState(), ...imported };
           pruneOldRecords(appState);
           persistState();
           renderCompany();
@@ -1642,8 +1619,8 @@ function renderMonthlyReport(monthStr) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${idx + 1}</td>
-      <td class="text-left">${w.name || `Worker ${idx + 1}`}</td>
-      <td>${w.card || '-'}</td>
+      <td class="text-left"></td>
+      <td></td>
       <td>₹${rate}</td>
       <td class="green"><b>${p}</b></td>
       <td class="gold"><b>${h}</b></td>
@@ -1653,8 +1630,11 @@ function renderMonthlyReport(monthStr) {
       <td>₹${gross.toLocaleString('en-IN')}</td>
       <td class="red">₹${Math.round(upad).toLocaleString('en-IN')}</td>
       <td class="purple"><b>₹${net.toLocaleString('en-IN')}</b></td>
-      <td style="font-family: Georgia, serif; font-style: italic;">${rec.workerSign || ''}</td>
+      <td style="font-family: Georgia, serif; font-style: italic;"></td>
     `;
+    tr.cells[1].textContent = w.name || `Worker ${idx + 1}`;
+    tr.cells[2].textContent = w.card || '-';
+    tr.cells[12].textContent = rec.workerSign || '';
     tbody.appendChild(tr);
   });
 

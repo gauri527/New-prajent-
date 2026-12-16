@@ -260,6 +260,8 @@ python3 -m http.server 8080
 ```text
 New-prajent-/
 ├── index.html       # App UI और Application Logic
+├── app-state.js     # Attendance state validation और 3-month retention
+├── app-state.test.mjs # Attendance state validation और retention tests
 ├── manifest.json    # PWA Name, Icon, Display और Start URL
 ├── sw.js            # Offline Cache और Service Worker
 ├── firebase-config.js # Firebase Web App की public client settings

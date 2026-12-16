@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-card-v10';
+const CACHE_NAME = 'attendance-card-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './icon.svg',
   './cloud-sync.js',
   './state-merge.mjs',
+  './app-state.js',
   './drive-auth.mjs',
   './drive-sync.mjs'
 ];

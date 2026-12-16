@@ -65,8 +65,7 @@ function announceConflicts(conflict) {
 }
 
 function restoreCloudState(state) {
-  if (state !== null &&
-      (!state || typeof state !== 'object' || !Array.isArray(state.workers))) {
+  if (state !== null && !globalThis.AttendanceAppState.isValidAttendanceState(state)) {
     setCloudStatus('Cloud backup का format सही नहीं है; local data सुरक्षित है।');
     return false;
   }
@@ -154,6 +153,11 @@ if (!hasFirebaseConfig) {
         const snapshot = await transaction.get(userDocument);
         const cloudState = snapshot.exists() ? snapshot.data().state : null;
 
+        if (cloudState !== null &&
+            !globalThis.AttendanceAppState.isValidAttendanceState(cloudState)) {
+          return { invalidRemote: true };
+        }
+
         if (cloudState === null) {
           transaction.set(userDocument, {
             state: localState,
@@ -185,9 +189,13 @@ if (!hasFirebaseConfig) {
       });
 
       if (activeUser?.uid !== user.uid) return;
+      if (result.invalidRemote) {
+        setCloudStatus('Cloud backup का format सही नहीं है; local data सुरक्षित है।');
+        return;
+      }
 
       if (result.adoptRemote) {
-        restoreCloudState(result.state);
+        if (!restoreCloudState(result.state)) return;
         storeSyncedState(result.state, user);
         window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
           detail: { state: result.state }
