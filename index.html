@@ -639,6 +639,36 @@
   .drawer-field select, .drawer-field input { min-height: 40px; font-size: 14px; }
   .side-drawer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 
+  .cloud-conflict-dialog {
+    width: min(94vw, 680px);
+    max-height: 85dvh;
+    padding: 20px;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+    color: #222;
+  }
+  .cloud-conflict-dialog::backdrop { background: rgba(15, 23, 42, 0.6); }
+  .cloud-conflict-dialog h2 { margin: 0 0 8px; color: #b03060; font-size: 19px; }
+  .cloud-conflict-count { margin: 0 0 14px; font-size: 14px; }
+  .cloud-conflict-list { max-height: 58dvh; overflow-y: auto; }
+  .cloud-conflict-item { padding: 12px 0; border-top: 1px solid #ddd; }
+  .cloud-conflict-item strong { display: block; margin-bottom: 6px; overflow-wrap: anywhere; }
+  .cloud-conflict-option { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 14px; }
+  .cloud-conflict-option input { margin-top: 3px; flex: 0 0 auto; }
+  .cloud-conflict-option span { overflow-wrap: anywhere; white-space: pre-wrap; }
+  .cloud-conflict-apply {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border: 0;
+    border-radius: 7px;
+    background: #b03060;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
   @media (max-width: 380px) {
     .card { padding-left: 4px; padding-right: 4px; }
     h1.company-name { font-size: 14px; }
@@ -936,6 +966,13 @@
     </div>
   </div>
 </div>
+
+<dialog class="cloud-conflict-dialog" id="cloudConflictDialog" aria-labelledby="cloudConflictTitle">
+  <h2 id="cloudConflictTitle">☁️ डेटा में टकराव</h2>
+  <p class="cloud-conflict-count" id="cloudConflictCount"></p>
+  <div class="cloud-conflict-list" id="cloudConflictList"></div>
+  <button class="cloud-conflict-apply" id="cloudConflictApplyBtn" type="button">चुने हुए बदलाव लागू करें</button>
+</dialog>
 
 <script>
 const STORAGE_KEY = 'vp_attendance_v5';

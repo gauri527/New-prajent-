@@ -1,10 +1,11 @@
-const CACHE_NAME = 'attendance-card-v6';
+const CACHE_NAME = 'attendance-card-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  './cloud-sync.js'
+  './cloud-sync.js',
+  './state-merge.mjs'
 ];
 
 self.addEventListener('install', (event) => {

@@ -90,6 +90,7 @@
 | 💬 **WhatsApp Summary** | ❌ नहीं था | सैलरी Summary सीधे WhatsApp पर भेजो |
 | ☁️ **Google Drive Backup** | ❌ नहीं था | Backup सीधे Google Drive में Save करो |
 | 💾 **3-Month Data Safe** | ❌ नहीं था | 3 महीने का डेटा सुरक्षित रखा जाता है |
+| 🔀 **Conflict Handling** | ❌ नहीं था | अलग बदलाव अपने-आप merge; एक ही फ़ील्ड के टकराव पर चुनाव |
 | 👁️ **Show Section / Show Calc** | ⚠️ बेसिक था | Section और Calculation को Hide / Show करो |
 | 🔗 **Links & Channels** | ❌ नहीं था | Instagram, YouTube, GitHub — एक क्लिक में |
 | 🧹 **Reset Month Data** | ⚠️ था | अब Menu में साफ़ बटन के साथ |
@@ -241,12 +242,13 @@ python3 -m http.server 8080
 - Browser data/Cache हटाने या नया browser/profile इस्तेमाल करने से local data हट या बदल सकता है—महत्वपूर्ण data की नियमित JSON Backup लें।
 - Gmail से login करने पर attendance data Firebase Firestore में आपके user ID के अंतर्गत sync होता है। Logout करने से cloud data नहीं मिटता; app uninstall/reinstall के बाद उसी Google account से login करने पर cloud data वापस आता है।
 - पहली बार login पर, यदि उस account का cloud record नहीं है, तो मौजूदा local data cloud में copy होगा। यदि account का cloud record पहले से है, तो वही इस device पर restore होगा।
+- हर डिवाइस का पिछला synced संस्करण रखकर local और cloud बदलावों का तीन-तरफ़ा merge किया जाता है। अलग fields/दिन/कर्मचारी के बदलाव अपने-आप साथ रखे जाते हैं; एक ही field पर अलग बदलाव होने पर दोनों मान दिखते हैं और sync आगे बढ़ाने से पहले चुनाव माँगा जाता है।
 - Cloud sync के लिए Firebase project setup करना ज़रूरी है:
   1. Firebase Console में project बनाकर **Authentication → Google** provider enable करें।
   2. Firestore Database बनाएं और Firebase Web App config के `apiKey`, `authDomain`, `projectId`, `appId` को `firebase-config.js` में भरें। ये browser-side settings हैं; API key को Google Cloud Console में अपनी site domains तक restrict करें।
   3. Firebase Authentication के Authorized domains में `kgshankar527.github.io` जोड़ें।
   4. Firebase CLI से project select करके `firebase deploy --only firestore:rules` चलाएं। `firestore.rules` हर login user को सिर्फ अपने `users/{uid}` document तक सीमित रखता है।
-- Cloud sync के लिए internet और Firebase setup चाहिए। Offline में local save चलता रहेगा; internet लौटने पर sync अपने-आप retry होगा। एक समय में कई devices पर किए गए बदलावों में आख़िरी synced बदलाव लागू होता है।
+- Cloud sync के लिए internet और Firebase setup चाहिए। Offline में local save चलता रहेगा; internet लौटने पर sync अपने-आप retry होगा। एक ही field पर टकराव सुलझाने तक Cloud sync रुका रहता है; चुना हुआ मान और बाकी non-conflicting बदलाव फिर sync होते हैं।
 
 ---
 
@@ -259,6 +261,8 @@ New-prajent-/
 ├── sw.js            # Offline Cache और Service Worker
 ├── firebase-config.js # Firebase Web App की public client settings
 ├── cloud-sync.js    # Google login और Firestore sync
+├── state-merge.mjs # तीन-तरफ़ा conflict-aware data merge
+├── state-merge.test.mjs # Merge और conflict-resolution tests
 ├── firestore.rules  # Per-user Firestore access control
 ├── firebase.json    # Firebase CLI rules deployment config
 ├── icon.svg         # PWA App Icon
