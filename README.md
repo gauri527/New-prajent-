@@ -264,6 +264,7 @@ New-prajent-/
 ├── sw.js            # Offline Cache और Service Worker
 ├── firebase-config.js # Firebase Web App की public client settings
 ├── cloud-sync.js    # Google login और Firestore sync
+├── drive-auth.mjs   # Firebase session से सुरक्षित Drive access
 ├── drive-sync.mjs   # Google Drive में नवीनतम अतिरिक्त backup
 ├── state-merge.mjs # तीन-तरफ़ा conflict-aware data merge
 ├── state-merge.test.mjs # Merge और conflict-resolution tests

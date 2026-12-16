@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './icon.svg',
   './cloud-sync.js',
   './state-merge.mjs',
+  './drive-auth.mjs',
   './drive-sync.mjs'
 ];
 
