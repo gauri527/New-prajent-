@@ -240,7 +240,7 @@ python3 -m http.server 8080
 - Worker और Attendance Data browser के **Local Storage** में अपने आप Save होता है।
 - **Backup** बटन से JSON file Download करके दूसरा device या पुराना data Restore किया जा सकता है।
 - **Firebase मुख्य multi-device sync है। Google Drive Auto Backup** केवल अतिरिक्त, एक-तरफ़ा backup है: एक JSON backup file हर बदलाव के बाद Drive में अपडेट होती है। Drive से app में data sync या restore नहीं होता; restore मैन्युअल है।
-- Auto Backup के लिए Google Drive API enable करें और app के Google sign-in के बाद Drive access की अनुमति दें। App केवल `drive.file` scope मांगता है और अपना बनाया हुआ backup file ही बदलता है। Access token browser memory में रहता है; नया browser session या token expiry के बाद Drive Auto Backup button से फिर जुड़ें।
+- Auto Backup के लिए Google Drive API enable करें और app के Google sign-in के बाद Drive access की अनुमति दें। App केवल `drive.file` scope मांगता है और अपना बनाया हुआ backup file ही बदलता है। Access token browser memory में रहता है; नया browser session या token expiry के बाद Drive Auto Backup button से फिर जुड़ें। Mobile browser में अनुमति के बाद app पर लौटें; redirect पूरा होने पर backup अपने-आप फिर शुरू होता है।
 - Browser data/Cache हटाने या नया browser/profile इस्तेमाल करने से local data हट या बदल सकता है—महत्वपूर्ण data की नियमित JSON Backup लें।
 - Gmail से login करने पर attendance data Firebase Firestore में आपके user ID के अंतर्गत sync होता है। Logout करने से cloud data नहीं मिटता; app uninstall/reinstall के बाद उसी Google account से login करने पर cloud data वापस आता है।
 - पहली बार login पर, यदि उस account का cloud record नहीं है, तो मौजूदा local data cloud में copy होगा। यदि account का cloud record पहले से है, तो वही इस device पर restore होगा।

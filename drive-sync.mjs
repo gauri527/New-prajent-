@@ -1,3 +1,5 @@
+import { DRIVE_REDIRECT_PENDING_KEY } from './drive-auth.mjs';
+
 const ENABLED_KEY = 'vp_attendance_drive_sync_enabled';
 const ACCOUNT_KEY = 'vp_attendance_drive_sync_account';
 const APP_PROPERTY_KEY = 'vpAttendanceCard';
@@ -47,6 +49,21 @@ function requestAuthorization() {
   return window.attendanceCloud.requestDriveAccess();
 }
 
+function completeAuthorization(authorization) {
+  if (cloudUid && authorization.uid !== cloudUid) {
+    throw new Error('Gmail और Drive account एक जैसे होने चाहिए।');
+  }
+  accessToken = authorization.accessToken;
+  accessTokenExpiresAt = Date.now() + (50 * 60 * 1000);
+  accountUid = authorization.uid;
+  enabled = true;
+  localStorage.setItem(ENABLED_KEY, 'true');
+  localStorage.setItem(ACCOUNT_KEY, accountUid);
+  updateButton();
+  setStatus('Google Drive जुड़ गया — अतिरिक्त backup शुरू हो रहा है…');
+  scheduleSave(0);
+}
+
 async function enableOrReconnect() {
   if (!cloudUid) {
     setStatus('पहले इसी Google account से Gmail में लॉगिन करें।');
@@ -56,18 +73,11 @@ async function enableOrReconnect() {
   setStatus('Google Drive की अनुमति का इंतज़ार है…');
   try {
     const authorization = await requestAuthorization();
-    if (authorization.uid !== cloudUid) {
-      throw new Error('Gmail और Drive account एक जैसे होने चाहिए।');
+    if (authorization.redirecting) {
+      setStatus('Google अनुमति पूरी करके ऐप पर लौटें; backup अपने-आप शुरू होगा।');
+      return;
     }
-    accessToken = authorization.accessToken;
-    accessTokenExpiresAt = Date.now() + (50 * 60 * 1000);
-    accountUid = authorization.uid;
-    enabled = true;
-    localStorage.setItem(ENABLED_KEY, 'true');
-    localStorage.setItem(ACCOUNT_KEY, accountUid);
-    updateButton();
-    setStatus('Google Drive जुड़ गया — अतिरिक्त backup शुरू हो रहा है…');
-    scheduleSave(0);
+    completeAuthorization(authorization);
   } catch (error) {
     console.error('Google Drive authorization failed:', error);
     setStatus(`Google Drive नहीं जुड़ा: ${error.message}`);
@@ -220,6 +230,8 @@ window.addEventListener('attendance-cloud-user-changed', (event) => {
     setStatus('Google account बदल गया है; Drive backup के लिए सही Gmail account से फिर जुड़ें।');
   } else if (enabled && !accessToken) {
     setStatus('Drive Auto Backup चालू है, लेकिन दोबारा अनुमति चाहिए। बटन दबाएँ।');
+  } else if (enabled && accessToken) {
+    scheduleSave(0);
   } else if (!enabled) {
     setStatus('Gmail जुड़ा है — Firebase मुख्य sync रहेगा; Drive Auto Backup वैकल्पिक है।');
   }
@@ -231,6 +243,18 @@ if (enabled) {
 } else {
   setStatus('Firebase मुख्य sync रहेगा; Drive में नवीनतम अतिरिक्त backup अपने-आप अपडेट होगा।');
 }
+
+window.attendanceCloudReady?.then(async () => {
+  if (!localStorage.getItem(DRIVE_REDIRECT_PENDING_KEY)) return;
+  try {
+    const authorization = await window.attendanceCloud?.resolveDriveRedirectAccess();
+    if (!authorization) return;
+    completeAuthorization(authorization);
+  } catch (error) {
+    console.error('Google Drive redirect authorization failed:', error);
+    setStatus(`Google Drive नहीं जुड़ा: ${error.message}`);
+  }
+});
 
 window.attendanceDriveSync = {
   disable: disableSync,

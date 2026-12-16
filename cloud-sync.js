@@ -3,7 +3,10 @@ import {
   equalAttendanceState,
   mergeAttendanceState
 } from './state-merge.mjs';
-import { createDriveAccessRequester } from './drive-auth.mjs';
+import {
+  createDriveAccessRequester,
+  resolveDriveRedirectAccess
+} from './drive-auth.mjs';
 
 const CLOUD_OWNER_KEY = 'vp_attendance_cloud_owner';
 const CLOUD_SYNCED_STATE_KEY = 'vp_attendance_cloud_synced_state';
@@ -12,6 +15,10 @@ const firebaseConfig = window.firebaseConfig || {};
 const cloudStatus = document.getElementById('cloudAccountStatus');
 const signInButton = document.getElementById('cloudSignInBtn');
 const signOutButton = document.getElementById('cloudSignOutBtn');
+let resolveCloudReady;
+window.attendanceCloudReady = new Promise((resolve) => {
+  resolveCloudReady = resolve;
+});
 window.attendanceCloudUser = null;
 
 function setCloudStatus(message) {
@@ -21,6 +28,10 @@ function setCloudStatus(message) {
 function setAccountUI(user) {
   signInButton.hidden = Boolean(user);
   signOutButton.hidden = !user;
+}
+
+function setSyncedStatus(user) {
+  setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
 }
 
 function readSyncedState(user) {
@@ -77,6 +88,7 @@ if (!hasFirebaseConfig) {
       throw new Error('पहले Firebase config और Gmail login पूरा करें।');
     }
   };
+  resolveCloudReady();
 } else {
   try {
     const [
@@ -84,8 +96,10 @@ if (!hasFirebaseConfig) {
       {
         getAuth,
         GoogleAuthProvider,
+        getRedirectResult,
         onAuthStateChanged,
         reauthenticateWithPopup,
+        reauthenticateWithRedirect,
         signInWithPopup,
         signOut
       },
@@ -102,7 +116,9 @@ if (!hasFirebaseConfig) {
     const requestDriveAccess = createDriveAccessRequester({
       auth,
       GoogleAuthProvider,
-      reauthenticateWithPopup
+      reauthenticateWithPopup,
+      reauthenticateWithRedirect,
+      shouldUseRedirect: () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     });
     let activeUser = null;
     let unsubscribeSnapshot = null;
@@ -176,6 +192,7 @@ if (!hasFirebaseConfig) {
         window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
           detail: { state: result.state }
         }));
+        setSyncedStatus(user);
         return;
       }
 
@@ -207,7 +224,7 @@ if (!hasFirebaseConfig) {
           detail: { state: result.state }
         }));
       }
-      setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
+      setSyncedStatus(user);
     }
 
     function requestSync(user = activeUser) {
@@ -225,6 +242,11 @@ if (!hasFirebaseConfig) {
       signIn,
       signOut: signOutFromCloud,
       requestDriveAccess,
+      resolveDriveRedirectAccess: () => resolveDriveRedirectAccess({
+        auth,
+        GoogleAuthProvider,
+        getRedirectResult
+      }),
       resolveConflicts(choices) {
         if (!pendingConflict || activeUser?.uid !== pendingConflict.uid) return;
         const conflict = pendingConflict;
@@ -241,6 +263,7 @@ if (!hasFirebaseConfig) {
         requestSync();
       }
     };
+    resolveCloudReady();
 
     onAuthStateChanged(auth, async (user) => {
       clearTimeout(saveTimer);
@@ -298,6 +321,7 @@ if (!hasFirebaseConfig) {
               window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
                 detail: { state: cloudState }
               }));
+              setSyncedStatus(user);
             }
           } else {
             const previousOwner = localStorage.getItem(CLOUD_OWNER_KEY);
@@ -324,7 +348,7 @@ if (!hasFirebaseConfig) {
               window.dispatchEvent(new CustomEvent('attendance-cloud-sync-complete', {
                 detail: { state: updatedState }
               }));
-              setCloudStatus(`✓ ${user.email || 'Google account'} — Cloud से synced`);
+              setSyncedStatus(user);
             }
           } else {
             requestSync(user);
@@ -436,5 +460,6 @@ if (!hasFirebaseConfig) {
     console.error('Firebase initialization failed:', error);
     signInButton.disabled = true;
     setCloudStatus(`Firebase शुरू नहीं हुआ: ${error.message}`);
+    resolveCloudReady();
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-card-v8';
+const CACHE_NAME = 'attendance-card-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
