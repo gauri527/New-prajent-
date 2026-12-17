@@ -271,8 +271,6 @@ if (!hasFirebaseConfig) {
         requestSync();
       }
     };
-    resolveCloudReady();
-
     onAuthStateChanged(auth, async (user) => {
       clearTimeout(saveTimer);
       if (unsubscribeSnapshot) {
@@ -288,6 +286,7 @@ if (!hasFirebaseConfig) {
       window.dispatchEvent(new CustomEvent('attendance-cloud-user-changed', {
         detail: window.attendanceCloudUser
       }));
+      resolveCloudReady();
 
       if (!user) {
         setCloudStatus('लॉगिन नहीं है — डेटा इस डिवाइस पर ही सेव होगा।');

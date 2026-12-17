@@ -14,6 +14,7 @@ let enabled = localStorage.getItem(ENABLED_KEY) === 'true';
 let accountUid = localStorage.getItem(ACCOUNT_KEY);
 let cloudUid = window.attendanceCloudUser?.uid || null;
 let pendingRedirectAuthorization = null;
+let redirectAuthorizationPending = Boolean(localStorage.getItem(DRIVE_REDIRECT_PENDING_KEY));
 let accessToken = null;
 let accessTokenExpiresAt = 0;
 let saveTimer = null;
@@ -30,9 +31,12 @@ function updateButton() {
   const connected = Boolean(accessToken && cloudUid && cloudUid === accountUid);
   toggleButton.textContent = connected
     ? '⏸️ Google Drive Auto Backup बंद करें'
-    : enabled
+    : redirectAuthorizationPending
+      ? '⏳ Google Drive अनुमति जाँची जा रही है…'
+      : enabled
       ? '🔐 Google Drive से फिर जुड़ें'
       : '☁️ Google Drive Auto Backup चालू करें';
+  toggleButton.disabled = redirectAuthorizationPending;
 }
 
 function clearAccess() {
@@ -75,6 +79,8 @@ async function enableOrReconnect() {
   try {
     const authorization = await requestAuthorization();
     if (authorization.redirecting) {
+      redirectAuthorizationPending = true;
+      updateButton();
       setStatus('Google अनुमति पूरी करके ऐप पर लौटें; backup अपने-आप शुरू होगा।');
       return;
     }
@@ -223,6 +229,10 @@ window.addEventListener('attendance-cloud-user-changed', (event) => {
   cloudUid = event.detail?.uid || null;
   if (!cloudUid || cloudUid !== accountUid) clearAccess();
   updateButton();
+  if (redirectAuthorizationPending && !pendingRedirectAuthorization) {
+    setStatus('Google अनुमति पूरी करके ऐप पर लौटें; backup अपने-आप शुरू होगा।');
+    return;
+  }
   if (pendingRedirectAuthorization) {
     if (!cloudUid) {
       setStatus('Google अनुमति मिल गई — Gmail account की पुष्टि हो रही है…');
@@ -245,7 +255,7 @@ window.addEventListener('attendance-cloud-user-changed', (event) => {
   } else if (enabled && cloudUid !== accountUid) {
     setStatus('Google account बदल गया है; Drive backup के लिए सही Gmail account से फिर जुड़ें।');
   } else if (enabled && !accessToken) {
-    setStatus('Drive Auto Backup चालू है, लेकिन दोबारा अनुमति चाहिए। बटन दबाएँ।');
+    setStatus('Drive Auto Backup सेट है, लेकिन Drive से जुड़ा नहीं है। फिर से अनुमति दें।');
   } else if (enabled && accessToken) {
     scheduleSave(0);
   } else if (!enabled) {
@@ -254,8 +264,10 @@ window.addEventListener('attendance-cloud-user-changed', (event) => {
 });
 
 updateButton();
-if (enabled) {
-  setStatus('Drive Auto Backup चालू है; इस browser session में Drive से फिर जुड़ें।');
+if (redirectAuthorizationPending) {
+  setStatus('Google Drive अनुमति जाँची जा रही है; backup अपने-आप शुरू होगा।');
+} else if (enabled) {
+  setStatus('Drive Auto Backup सेट है, लेकिन इस browser session में Drive से फिर जुड़ें।');
 } else {
   setStatus('Firebase मुख्य sync रहेगा; Drive में नवीनतम अतिरिक्त backup अपने-आप अपडेट होगा।');
 }
@@ -263,7 +275,13 @@ if (enabled) {
 window.attendanceCloudReady?.then(async () => {
   if (!localStorage.getItem(DRIVE_REDIRECT_PENDING_KEY)) return;
   try {
-    const authorization = await window.attendanceCloud?.resolveDriveRedirectAccess();
+    const resolveRedirectAccess = window.attendanceCloud?.resolveDriveRedirectAccess;
+    if (typeof resolveRedirectAccess !== 'function') {
+      throw new Error('Google अनुमति की वापसी पूरी नहीं हुई; फिर से अनुमति दें।');
+    }
+    const authorization = await resolveRedirectAccess();
+    redirectAuthorizationPending = false;
+    updateButton();
     if (!authorization) return;
     if (!cloudUid) {
       pendingRedirectAuthorization = authorization;
@@ -272,6 +290,8 @@ window.attendanceCloudReady?.then(async () => {
     }
     completeAuthorization(authorization);
   } catch (error) {
+    redirectAuthorizationPending = false;
+    updateButton();
     console.error('Google Drive redirect authorization failed:', error);
     setStatus(`Google Drive नहीं जुड़ा: ${error.message}`);
   }

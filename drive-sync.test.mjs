@@ -83,6 +83,8 @@ test('keeps redirect authorization until Firebase restores the matching user', a
   ]);
   const listeners = new Map();
   const status = { textContent: '' };
+  let resolveCloudReady;
+  let resolveRedirectAccess;
   const button = {
     textContent: '',
     disabled: false,
@@ -90,11 +92,12 @@ test('keeps redirect authorization until Firebase restores the matching user', a
   };
   globalThis.window = {
     attendanceCloudUser: null,
-    attendanceCloudReady: Promise.resolve(),
+    attendanceCloudReady: new Promise((resolve) => {
+      resolveCloudReady = resolve;
+    }),
     attendanceCloud: {
-      resolveDriveRedirectAccess: async () => ({
-        accessToken: 'redirect-token',
-        uid: 'user-1'
+      resolveDriveRedirectAccess: () => new Promise((resolve) => {
+        resolveRedirectAccess = resolve;
       })
     },
     getAttendanceState: () => ({}),
@@ -111,16 +114,22 @@ test('keeps redirect authorization until Firebase restores the matching user', a
   globalThis.setTimeout = () => 1;
   globalThis.clearTimeout = () => {};
   await import(`./drive-sync.mjs?redirect-test=${Date.now()}`);
-  await new Promise((resolve) => setImmediate(resolve));
+  assert.match(button.textContent, /अनुमति जाँची जा रही है/);
+  assert.equal(button.disabled, true);
 
-  assert.match(status.textContent, /Gmail account की पुष्टि हो रही है/);
-  listeners.get('attendance-cloud-user-changed')({ detail: null });
-  assert.match(status.textContent, /Gmail account की पुष्टि हो रही है/);
+  resolveCloudReady();
+  await new Promise((resolve) => setImmediate(resolve));
   listeners.get('attendance-cloud-user-changed')({
     detail: { uid: 'user-1', email: 'worker@example.com' }
   });
+  assert.match(status.textContent, /Google अनुमति पूरी करके ऐप पर लौटें/);
+  assert.match(button.textContent, /अनुमति जाँची जा रही है/);
+
+  resolveRedirectAccess({ accessToken: 'redirect-token', uid: 'user-1' });
+  await new Promise((resolve) => setImmediate(resolve));
 
   assert.match(button.textContent, /Auto Backup बंद करें/);
   assert.match(status.textContent, /Google Drive जुड़ गया/);
+  assert.equal(button.disabled, false);
   assert.equal(storage.get('vp_attendance_drive_sync_enabled'), 'true');
 });
