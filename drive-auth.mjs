@@ -1,4 +1,51 @@
 export const DRIVE_REDIRECT_PENDING_KEY = 'vp_attendance_drive_redirect_pending';
+export const CLOUD_SIGN_IN_REDIRECT_PENDING_KEY = 'vp_attendance_cloud_sign_in_redirect_pending';
+
+export function createGoogleSignInRequester({
+  auth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  shouldUseRedirect = () => false,
+  storage
+}) {
+  return async function signInWithGoogle() {
+    const provider = new GoogleAuthProvider();
+
+    if (shouldUseRedirect()) {
+      if (typeof signInWithRedirect !== 'function') {
+        throw new Error('इस browser में Google login का redirect उपलब्ध नहीं है।');
+      }
+      const redirectStorage = storage ?? globalThis.localStorage;
+      redirectStorage.setItem(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY, 'true');
+      try {
+        await signInWithRedirect(auth, provider);
+        return { redirecting: true };
+      } catch (error) {
+        redirectStorage.removeItem(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY);
+        throw error;
+      }
+    }
+
+    try {
+      const result = await signInWithPopup(auth, provider);
+      return { user: result.user };
+    } catch (error) {
+      if (error?.code !== 'auth/popup-blocked' || typeof signInWithRedirect !== 'function') {
+        throw error;
+      }
+      const redirectStorage = storage ?? globalThis.localStorage;
+      redirectStorage.setItem(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY, 'true');
+      try {
+        await signInWithRedirect(auth, provider);
+        return { redirecting: true };
+      } catch (redirectError) {
+        redirectStorage.removeItem(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY);
+        throw redirectError;
+      }
+    }
+  };
+}
 
 export function createDriveAccessRequester({
   auth,

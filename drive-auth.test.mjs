@@ -2,9 +2,54 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createDriveAccessRequester,
+  createGoogleSignInRequester,
+  CLOUD_SIGN_IN_REDIRECT_PENDING_KEY,
   DRIVE_REDIRECT_PENDING_KEY,
   resolveDriveRedirectAccess
 } from './drive-auth.mjs';
+
+test('uses redirect for Gmail login on mobile and clears the pending marker on failure', async () => {
+  const storage = new Map();
+  let provider;
+  class GoogleAuthProvider {
+    constructor() {
+      provider = this;
+    }
+  }
+
+  const signIn = createGoogleSignInRequester({
+    auth: {},
+    GoogleAuthProvider,
+    signInWithPopup: async () => assert.fail('mobile must use redirect'),
+    signInWithRedirect: async (auth, receivedProvider) => {
+      assert.equal(receivedProvider, provider);
+    },
+    shouldUseRedirect: () => true,
+    storage: {
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key)
+    }
+  });
+
+  assert.deepEqual(await signIn(), { redirecting: true });
+  assert.equal(storage.get(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY), 'true');
+
+  const failingSignIn = createGoogleSignInRequester({
+    auth: {},
+    GoogleAuthProvider,
+    signInWithPopup: async () => assert.fail('mobile must use redirect'),
+    signInWithRedirect: async () => {
+      throw new Error('redirect failed');
+    },
+    shouldUseRedirect: () => true,
+    storage: {
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key)
+    }
+  });
+
+  await assert.rejects(failingSignIn(), /redirect failed/);
+});
 
 test('requests Drive access using the active Firebase user', async () => {
   const user = { uid: 'user-1' };

@@ -5,6 +5,8 @@ import {
 } from './state-merge.mjs';
 import {
   createDriveAccessRequester,
+  createGoogleSignInRequester,
+  CLOUD_SIGN_IN_REDIRECT_PENDING_KEY,
   resolveDriveRedirectAccess
 } from './drive-auth.mjs';
 
@@ -100,6 +102,7 @@ if (!hasFirebaseConfig) {
         reauthenticateWithPopup,
         reauthenticateWithRedirect,
         signInWithPopup,
+        signInWithRedirect,
         signOut
       },
       { getFirestore, doc, getDoc, onSnapshot, runTransaction, serverTimestamp }
@@ -112,6 +115,13 @@ if (!hasFirebaseConfig) {
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const signInWithGoogle = createGoogleSignInRequester({
+      auth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      shouldUseRedirect: () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    });
     const requestDriveAccess = createDriveAccessRequester({
       auth,
       GoogleAuthProvider,
@@ -127,7 +137,10 @@ if (!hasFirebaseConfig) {
 
     async function signIn() {
       try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
+        const result = await signInWithGoogle();
+        if (result.redirecting) {
+          setCloudStatus('Google login पूरा करें; सफल login के बाद app पर लौटेंगे।');
+        }
       } catch (error) {
         console.error('Google sign-in failed:', error);
         setCloudStatus(`लॉगिन नहीं हो सका: ${error.message}`);
@@ -293,6 +306,7 @@ if (!hasFirebaseConfig) {
         return;
       }
 
+      localStorage.removeItem(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY);
       setCloudStatus(`${user.email || 'Google account'}: Cloud data जाँच रहे हैं…`);
       const userDocument = doc(db, 'users', user.uid);
 
