@@ -302,6 +302,7 @@ if (!hasFirebaseConfig) {
       resolveCloudReady();
 
       if (!user) {
+        localStorage.removeItem(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY);
         setCloudStatus('लॉगिन नहीं है — डेटा इस डिवाइस पर ही सेव होगा।');
         return;
       }

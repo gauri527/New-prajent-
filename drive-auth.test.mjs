@@ -51,6 +51,33 @@ test('uses redirect for Gmail login on mobile and clears the pending marker on f
   await assert.rejects(failingSignIn(), /redirect failed/);
 });
 
+test('falls back from a blocked popup to redirect login', async () => {
+  const storage = new Map();
+  let redirectStarted = false;
+  class GoogleAuthProvider {}
+
+  const signIn = createGoogleSignInRequester({
+    auth: {},
+    GoogleAuthProvider,
+    signInWithPopup: async () => {
+      const error = new Error('Popup blocked');
+      error.code = 'auth/popup-blocked';
+      throw error;
+    },
+    signInWithRedirect: async () => {
+      redirectStarted = true;
+    },
+    storage: {
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: (key) => storage.delete(key)
+    }
+  });
+
+  assert.deepEqual(await signIn(), { redirecting: true });
+  assert.equal(redirectStarted, true);
+  assert.equal(storage.get(CLOUD_SIGN_IN_REDIRECT_PENDING_KEY), 'true');
+});
+
 test('requests Drive access using the active Firebase user', async () => {
   const user = { uid: 'user-1' };
   let reauthenticatedUser;
